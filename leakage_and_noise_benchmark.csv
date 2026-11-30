@@ -1,0 +1,6 @@
+dataset,protocol,n_folds_eval,logreg_mean,logreg_sd,logreg_str,rf_mean,rf_sd,rf_str,svm_mean,svm_sd,svm_str
+"GSE2034 real data (p = 22,283)",Strict in-fold screening (leakage-free),15,0.680283,0.035202,0.680 ± 0.035,0.694777,0.062223,0.695 ± 0.062,0.66504,0.044444,0.665 ± 0.044
+"GSE2034 real data (p = 22,283)",Global un-nested screening (k = 50),15,0.813332,0.046626,0.813 ± 0.047,0.799706,0.046828,0.800 ± 0.047,0.78734,0.059418,0.787 ± 0.059
+"GSE2034 real data (p = 22,283)",Global un-nested screening (k = 200),15,0.843296,0.042626,0.843 ± 0.043,0.820388,0.05299,0.820 ± 0.053,0.846891,0.048411,0.847 ± 0.048
+"Synthetic Gaussian noise N(0, 1)",Strict in-fold screening (10 noise draws),50,0.517603,0.095748,0.518 ± 0.096,0.500132,0.096893,0.500 ± 0.097,0.517781,0.091211,0.518 ± 0.091
+"Synthetic Gaussian noise N(0, 1)",Global un-nested screening (k = 50),15,0.969844,0.015187,0.970 ± 0.015,0.947378,0.030762,0.947 ± 0.031,0.988098,0.008594,0.988 ± 0.009

@@ -1,0 +1,9 @@
+comparison,model_a,model_b,mean_diff,var_diff,correction_factor,se_corrected,t_stat,df,p_val,significant_05,display_str
+Random Forest vs. Clinical ER status only,RF,ER,0.142012,0.003952,0.319192,0.035519,3.9982,14,0.001321,Yes,"t = 3.998, p = 0.001"
+Random Forest vs. In-Fold Best Single Probe,RF,InFoldSingle,0.068125,0.010164,0.319192,0.056957,1.1961,14,0.251531,No,"t = 1.196, p = 0.252"
+Random Forest vs. RBF-SVM (full pipeline),RF,SVM,0.029737,0.003334,0.319192,0.032621,0.9116,14,0.377399,No,"t = 0.912, p = 0.377"
+Random Forest vs. Elastic-Net (full pipeline),RF,LogReg,0.014494,0.003129,0.319192,0.031603,0.4586,14,0.653536,No,"t = 0.459, p = 0.654"
+Random Forest vs. Clinical ER + CD44 (8 probes),RF,ER_CD44_all8,0.002838,0.00612,0.319192,0.044197,0.0642,14,0.949715,No,"t = 0.064, p = 0.950"
+Random Forest vs. CD44 multi-probe (all 8 probes),RF,CD44_all8,-0.001176,0.00616,0.319192,0.044342,-0.0265,14,0.979212,No,"t = -0.027, p = 0.979"
+Random Forest vs. CD44 mean z-score baseline,RF,CD44_mean,-0.00893,0.005514,0.319192,0.041952,-0.2129,14,0.834509,No,"t = -0.213, p = 0.835"
+Elastic-Net vs. In-Fold Best Single Probe,LogReg,InFoldSingle,0.053631,0.009791,0.319192,0.055904,0.9593,14,0.353667,No,"t = 0.959, p = 0.354"

@@ -1,0 +1,36 @@
+# Bytecode / OS artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.bak
+*.tmp
+.DS_Store
+Thumbs.db
+
+# Raw GEO expression matrices (large; regenerate from NCBI GEO GSE2034)
+expr.tsv
+expr.tsv.gz
+
+# Legacy / superseded drafts, scratch scripts, and old exploratory plots
+manuscript_bone_relapse_prediction.docx
+manuscript_bone_relapse_prediction_2.docx
+manuscript_text_dump.txt
+paper_draft_methods_results.md
+audit_gse12276.py
+apply_7_surgical_refinements.py
+apply_alignments.py
+apply_targeted_edits.py
+build_jksus_manuscript.py
+build_title_page.py
+update_jksus_files.py
+update_manuscript.py
+extracted_figure_1.png
+roc_main.png
+importance_main.png
+importance_stability.png
+sample_soft_snip.txt
+baselines.csv
+label_shuffle_null_rf_svm.csv
+JKSUS_Manuscript_Revised.docx
+JKSUS_Manuscript_Revised_2.docx
+JKSUS_Title_Page.docx

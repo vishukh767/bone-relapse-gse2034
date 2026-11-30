@@ -1,0 +1,9 @@
+pipeline,tag,features_p,auc_mean,auc_sd,auc_str,bacc_mean,bacc_sd,bacc_str
+Clinical ER status only,ER,1,0.552766,0.052035,0.553 ± 0.052,0.552766,0.052035,0.553 ± 0.052
+In-fold best single probe (unbiased),InFoldSingle,1,0.626652,0.092818,0.627 ± 0.093,0.589135,0.07577,0.589 ± 0.076
+RBF Support Vector Machine (full pipeline),SVM,22283,0.66504,0.044444,0.665 ± 0.044,0.590446,0.047663,0.590 ± 0.048
+Elastic-Net logistic regression (full pipeline),LogReg,22283,0.680283,0.035202,0.680 ± 0.035,0.600724,0.052784,0.601 ± 0.053
+Random Forest (full pipeline),RF,22283,0.694777,0.062223,0.695 ± 0.062,0.585497,0.057631,0.585 ± 0.058
+Clinical ER status + CD44 (8 probes),ER_CD44_all8,9,0.69194,0.067956,0.692 ± 0.068,0.621956,0.062228,0.622 ± 0.062
+CD44 multi-probe baseline (all 8 probes),CD44_all8,8,0.695954,0.064981,0.696 ± 0.065,0.612118,0.064363,0.612 ± 0.064
+CD44 mean z-score baseline (literature reference),CD44_mean,1,0.703707,0.074352,0.704 ± 0.074,0.650448,0.065858,0.650 ± 0.066
