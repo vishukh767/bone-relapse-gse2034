@@ -58,7 +58,6 @@ NCBI GEO metadata provides two sample characteristics rows for each of the 204 p
 
 ## 5. Recommended Alternative Cohorts for External Validation
 
-To perform external validation of breast cancer bone metastasis classifiers, cohorts with explicit skeletal recurrence annotations are required:
-1. **GSE2603 / GSE5327 (Minn et al., 2005 / 2007)**: Primary breast tumors profiled on Affymetrix HG-U133A with site-specific distant metastasis annotations.
-2. **GSE14020 (Zhang XH-F et al., *Cancer Cell* 2009 / Massagué group)**: Primary breast cancer cohorts annotated for organ-specific relapse.
-3. **METABRIC (Curtis et al., 2012; Rueda et al., 2019)**: Clinical and transcriptomic database ($N > 1,900$) recording anatomical site of first distant relapse including skeletal recurrence.
+To perform external validation of breast cancer bone metastasis classifiers, primary tumor cohorts with explicit site-specific skeletal recurrence follow-up are required:
+1. **GSE2603 (Minn et al., *Nature* 2005)**: Primary breast tumors from MSKCC profiled on Affymetrix HG-U133A (`GPL96`), whose GEO series matrix (`!Sample_characteristics_ch1`) explicitly records bone metastasis events (`bm event`: 14 positive, 68 negative across 82 annotated primary tumors) and bone metastasis-free survival (`bmfs (yr)`).
+2. **Larger independent primary tumor cohorts with site-specific relapse annotation**: Because `GSE2603` contains only 14 bone metastasis events, adequately powered external validation requires larger multi-center primary tumor cohorts with explicit anatomical site-of-relapse follow-up.

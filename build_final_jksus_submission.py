@@ -200,6 +200,7 @@ def load_metrics_bundle():
     df_null = pd.read_csv(BASE_DIR / "label_shuffle_null_summary.csv").set_index("model")
     df_t2 = pd.read_csv(BASE_DIR / "table2_baselines_summary.csv").set_index("tag")
     df_nb = pd.read_csv(BASE_DIR / "nadeau_bengio_all_comparisons.csv").set_index("comparison")
+    df_nb_er = pd.read_csv(BASE_DIR / "nadeau_bengio_er_positive.csv").set_index("model_key")
     df_fc = pd.read_csv(BASE_DIR / "full_cohort_youden_summary.csv").set_index("model")
     df_er = load_er_positive_summary().set_index("Model")
     df_leak = pd.read_csv(BASE_DIR / "leakage_and_noise_benchmark.csv")
@@ -231,6 +232,7 @@ def load_metrics_bundle():
         "null": df_null,
         "t2": df_t2,
         "nb": df_nb,
+        "nb_er": df_nb_er,
         "fc": df_fc,
         "er": df_er,
         "leak": df_leak,
@@ -316,10 +318,9 @@ NCBI GEO metadata provides two sample characteristics rows for each of the 204 p
 
 ## 5. Recommended Alternative Cohorts for External Validation
 
-To perform external validation of breast cancer bone metastasis classifiers, cohorts with explicit skeletal recurrence annotations are required:
-1. **GSE2603 / GSE5327 (Minn et al., 2005 / 2007)**: Primary breast tumors profiled on Affymetrix HG-U133A with site-specific distant metastasis annotations.
-2. **GSE14020 (Zhang XH-F et al., *Cancer Cell* 2009 / Massagué group)**: Primary breast cancer cohorts annotated for organ-specific relapse.
-3. **METABRIC (Curtis et al., 2012; Rueda et al., 2019)**: Clinical and transcriptomic database ($N > 1,900$) recording anatomical site of first distant relapse including skeletal recurrence.
+To perform external validation of breast cancer bone metastasis classifiers, primary tumor cohorts with explicit site-specific skeletal recurrence follow-up are required:
+1. **GSE2603 (Minn et al., *Nature* 2005)**: Primary breast tumors from MSKCC profiled on Affymetrix HG-U133A (`GPL96`), whose GEO series matrix (`!Sample_characteristics_ch1`) explicitly records bone metastasis events (`bm event`: 14 positive, 68 negative across 82 annotated primary tumors) and bone metastasis-free survival (`bmfs (yr)`).
+2. **Larger independent primary tumor cohorts with site-specific relapse annotation**: Because `GSE2603` contains only 14 bone metastasis events, adequately powered external validation requires larger multi-center primary tumor cohorts with explicit anatomical site-of-relapse follow-up.
 """
     out_p = BASE_DIR / "GSE12276_feasibility_report.md"
     out_p.write_text(report_text.lstrip(), encoding="utf-8")
@@ -335,6 +336,7 @@ def build_manuscript(M):
     nl = M["null"]
     t2 = M["t2"]
     nb = M["nb"]
+    nb_er = M["nb_er"]
     fc = M["fc"]
     er = M["er"]
     lk = M["leak"]
@@ -384,6 +386,9 @@ def build_manuscript(M):
     er_lr_scal = er.loc["Elastic-Net Logistic Reg. (22,283 probes)", "Sens @ Youden t*"]
     er_svm_s05 = er.loc["RBF Support Vector Machine (22,283 probes)", "Sens @ 0.5"]
     er_svm_scal = er.loc["RBF Support Vector Machine (22,283 probes)", "Sens @ Youden t*"]
+    nb_er_rf = nb_er.loc["RF", "display_str"]
+    nb_er_lr = nb_er.loc["LogReg", "display_str"]
+    nb_er_svm = nb_er.loc["SVM", "display_str"]
 
     fc_rf_s05_m = f"{fc.loc['RF', 'sens_05_mean']:.3f}"
     fc_rf_scal_m = f"{fc.loc['RF', 'sens_cal_mean']:.3f}"
@@ -446,7 +451,7 @@ def build_manuscript(M):
         (
             "Objectives: ",
             "Transcriptomic studies often pair microarray data with machine learning (ML) to predict cancer spread. "
-            "Published bone metastasis models report area under the receiver operating characteristic curve (ROC-AUC) values of 0.80–0.90 on GSE2034. "
+            "Published bone metastasis classifiers built on public microarray cohorts, including GSE2034, report area under the receiver operating characteristic curve (ROC-AUC) values of 0.80–0.90. "
             "None have entered clinical practice. We tested whether multivariate classifiers capture true multi-gene interactions in GSE2034 "
             "or simply reflect un-nested feature screening and omitted baselines."
         ),
@@ -471,7 +476,7 @@ def build_manuscript(M):
         ),
         (
             "Conclusions: ",
-            "On GSE2034, 22,283-probe classifiers offer no statistical gain over single-gene baselines. Un-nested screening alone can produce AUCs above 0.80. "
+            "On GSE2034, 22,283-probe classifiers showed no statistically significant gain over single-gene baselines. Un-nested screening alone can produce AUCs above 0.80. "
             "Future biomarker pipelines must keep feature selection in-fold. They also require rank-stability audits and parsimonious comparators."
         ),
     ]
@@ -548,14 +553,14 @@ def build_manuscript(M):
         "Across all 286 patients, 179 stayed distant relapse-free (median follow-up 104 months; range 50–171), 69 developed bone relapse (median 27 months), "
         "and 38 developed non-bone metastasis (median 29 months). Our primary contrast paired the 69 bone cases against the 179 relapse-free controls (N = 248). "
         "Because non-bone metastases are competing events, a secondary sensitivity analysis retained all 217 non-bone patients as controls (N = 286). "
-        "To isolate hormone-receptor effects, we repeated evaluation within ER+ tumors (N = 186; 57 bone relapses, 129 controls)."
+        "To isolate hormone-receptor effects, we retrained and evaluated all pipelines from scratch within ER+ tumors (N = 186; 57 bone relapses, 129 controls)."
     )
 
     add_heading_2(doc, "2.2. Repeated nested cross-validation and model specifications")
     add_body_p(
         doc,
         "Pipelines followed TRIPOD+AI reporting [10]. "
-        "Three seeds (42, 123, 456) generated 15 stratified five-fold outer splits (n_train = 198, n_test = 50 in primary runs). "
+        "Three seeds (42, 123, 456) generated 15 stratified five-fold outer splits (n_train = 198–199, n_test = 49–50 in primary runs; n_train = 148–149, n_test = 37–38 in ER+ runs). "
         "Inner five-fold validation tuned ROC-AUC hyperparameters. "
         "In-fold pipelines applied StandardScaler variance normalization, ANOVA F-test probe filtering (SelectKBest, k in {50, 200}), "
         "and inverse-frequency class weights (~1:2.6). Test folds stayed isolated."
@@ -577,7 +582,7 @@ def build_manuscript(M):
         "we also evaluated four reference baselines: clinical ER status alone; the mean z-score of the eight canonical CD44 probes on GPL96 "
         "(204489_s_at, 204490_s_at, 209835_x_at, 210916_s_at, 212014_x_at, 212063_at, 216056_at, 217523_at; probe 222077_s_at maps to RACGAP1 and was omitted); "
         "all eight CD44 probes together; and ER status plus all eight CD44 probes. Pairwise 15-fold AUC differences used the Nadeau–Bengio [13] corrected resampled t-test "
-        "(K = 15, n_train = 198, n_test = 50, df = 14). Global above-chance signal was tested with 100 label permutations on seed 42 via the Phipson–Smyth estimator p = (b + 1)/(m + 1) [14]."
+        "(K = 15, n_train = 198–199, n_test = 49–50, df = 14; ER+ subgroup n_train = 148–149, n_test = 37–38, df = 14). Global above-chance signal was tested with 100 label permutations on seed 42 via the Phipson–Smyth estimator p = (b + 1)/(m + 1) [14]."
     )
 
     add_heading_2(doc, "2.4. Feature stability, information leakage, and external cohort audit")
@@ -591,8 +596,8 @@ def build_manuscript(M):
     add_body_p(
         doc,
         f"Microarray cohorts GSE2034 ({GSE2034_URL}) and GSE12276 ({GSE12276_URL}) are publicly hosted. "
-        "All preprocessing, repeated nested cross-validation, permutation testing, and plotting scripts, along with the saved 15-fold out-of-fold "
-        f"prediction arrays and exact table outputs, are publicly available at {GITHUB_URL}."
+        "All scripts, saved out-of-fold predictions, and result tables are publicly available in a code repository "
+        "(link withheld for double-blind review; provided on the title page)."
     )
 
     # 3. Results
@@ -621,16 +626,18 @@ def build_manuscript(M):
         f"It chose a CD44 probe in 9 of 15 training folds (209835_x_at in 7 folds; 212014_x_at in 2). Under the Nadeau–Bengio t-test, RF did not differ "
         f"significantly from the in-fold single probe (mean difference {d_inf}; t = {t_inf}, p = {p_inf}) or Elastic-Net vs. single probe ({d_lr_inf}; t = {t_lr_inf}, p = {p_lr_inf}). "
         f"The literature CD44 mean z-score reached AUC {cd44_auc} and balanced accuracy {cd44_bacc} (RF comparison: t = {t_cd44}, p = {p_cd44}). "
-        f"Eight CD44 probes matched RF (p = {p_cd44_8}). Clinical ER plus CD44 matched RF (p = {p_er_cd44})."
+        f"Neither eight CD44 probes (p = {p_cd44_8}) nor clinical ER plus CD44 (p = {p_er_cd44}) differed significantly from RF. Power across 15 folds remains limited."
     )
 
     add_heading_2(doc, "3.3. ER-positive subgroup analysis and subgroup calibration")
     add_body_p(
         doc,
-        f"Within ER+ tumors alone (N = 186; 57 bone events, 129 controls; Supplementary Table S5b), discrimination declined across all full-cohort classifiers. "
-        f"RF dropped to AUC {er_rf}, RBF-SVM to {er_svm}, and Elastic-Net to {er_lr}. In contrast, univariate CD44 rose to AUC {er_cd44} (balanced accuracy {er_cd44_ba}), "
-        f"with lower expression in bone-relapse cases (mean log2 8.873 vs. 9.437). Within ER+ disease, Youden tuning still recovered sensitivity. "
-        f"Subgroup cutoffs (mean t* = 0.236–0.368) increased sensitivity from {er_rf_s05} to {er_rf_scal} (RF), {er_lr_s05} to {er_lr_scal} (Elastic-Net), and {er_svm_s05} to {er_svm_scal} (RBF-SVM)."
+        f"Within ER+ tumors alone (N = 186; 57 bone events, 129 controls; Supplementary Table S5b), all four pipelines were retrained from scratch "
+        f"across 15 repeated nested splits (n_train = 148–149, n_test = 37–38). Retrained multivariate AUCs fell to {er_rf} for RF, {er_svm} for RBF-SVM, "
+        f"and {er_lr} for Elastic-Net. By contrast, univariate CD44 reached AUC {er_cd44} (balanced accuracy {er_cd44_ba}), with lower expression in bone-relapse "
+        f"cases (mean log2 8.873 vs. 9.437). Under the ER+ Nadeau–Bengio t-test (df = 14; Supplementary Table S3), CD44 exceeded Elastic-Net ({nb_er_lr}) "
+        f"and RBF-SVM ({nb_er_svm}), while its difference over RF was not statistically significant ({nb_er_rf}). Youden tuning still lifted sensitivity. "
+        f"Subgroup cutoffs (mean t* = 0.236–0.368) raised sensitivity from {er_rf_s05} to {er_rf_scal} (RF), {er_lr_s05} to {er_lr_scal} (Elastic-Net), and {er_svm_s05} to {er_svm_scal} (RBF-SVM)."
     )
 
     add_heading_2(doc, "3.4. Feature ranking instability, selection bias, and external cohort feasibility")
@@ -662,12 +669,12 @@ def build_manuscript(M):
     )
     add_body_p(
         doc,
-        f"Under the Nadeau–Bengio test, 22,283-probe models were statistically indistinguishable from single-gene baselines (p = {p_inf} and p = {p_cd44}; Table 2). "
-        f"In-fold selection chose CD44 in 9/15 splits (60%). Preclinical studies implicate CD44-high tumor cells and hyaluronan synthesis in bone homing [17, 18]. "
+        f"Under the Nadeau–Bengio test, 22,283-probe models did not differ significantly from single-gene baselines (p = {p_inf} and p = {p_cd44}; Table 2). "
+        f"With 15 folds, power remains limited. In-fold selection chose CD44 in 9/15 splits (60%). Preclinical studies implicate CD44-high tumor cells and hyaluronan synthesis in bone homing [17, 18]. "
         f"In our SHAP and subgroup results, lower bulk CD44 expression tracked higher bone relapse risk in all patients and in ER+ disease (AUC {er_cd44}). "
-        f"Because this inverse pattern persisted within ER+ tumors, ER subtype confounding cannot explain it. Standard 3' microarrays sum standard (CD44s) "
-        f"and variant (CD44v) splice isoforms across tumor and stromal compartments. Lower multivariate AUCs inside ER+ disease ({er_min}–{er_max}) suggest "
-        f"that full-cohort ensembles partly relied on luminal-basal expression differences."
+        f"Because this inverse pattern persisted within ER+ tumors, ER subtype confounding is unlikely to fully explain it. Standard 3' microarrays sum standard (CD44s) "
+        f"and variant (CD44v) splice isoforms across tumor and stromal compartments. Because ER+ pipelines were retrained from scratch on fewer patients (N = 186; 57 events), "
+        f"their lower multivariate AUCs ({er_min}–{er_max}) reflect both reduced training sample size and the removal of luminal-basal expression differences."
     )
     add_body_p(
         doc,
@@ -680,7 +687,7 @@ def build_manuscript(M):
         doc,
         "This audit covers one legacy Affymetrix HG-U133A cohort (GSE2034, N = 248). External skeletal validation was not possible here. "
         "GSE12276 merged all non-brain distant relapses into a single 'other' category, which prevented out-of-cohort bone testing. "
-        "External cohorts such as GSE2603, GSE14020, and METABRIC do record bone relapse dates and provide the site-specific endpoints needed for external validation. "
+        "External validation requires primary tumor cohorts with site-specific relapse annotation, such as GSE2603 (82 annotated primary tumors; 14 bone events) or larger multi-center cohorts. "
         "Compute budget constrained our 100-permutation null runs to seed 42 (5 folds x 3 models). "
         "We tested binary endpoints instead of survival models."
     )
@@ -689,8 +696,8 @@ def build_manuscript(M):
     add_heading_1(doc, "5. Conclusion")
     add_body_p(
         doc,
-        f"On GSE2034, 22,283-probe classifiers gave bone relapse discrimination (AUC {svm_auc_m}–{rf_auc_m}) statistically comparable to an in-fold single probe (p = {p_inf}) "
-        f"and CD44 (p = {p_cd44}). Top-20 probe lists changed across seeds. Mean Jaccard similarity was {M['j_mean']}. Un-nested screening inflated real AUCs to "
+        f"On GSE2034, 22,283-probe classifiers gave bone relapse discrimination (AUC {svm_auc_m}–{rf_auc_m}) that did not differ significantly from an in-fold single probe (p = {p_inf}) "
+        f"or CD44 (p = {p_cd44}). Top-20 probe lists changed across seeds. Mean Jaccard similarity was {M['j_mean']}. Un-nested screening inflated real AUCs to "
         f"{lk_min}–{lk_max}. Pure noise reached {nk_min}–{nk_max}. Future transcriptomic classifiers must keep feature screening and threshold calibration inside "
         f"training folds, verify rank stability across seeds, and demonstrate a statistically significant gain over single-feature baselines before clinical use."
     )
@@ -824,7 +831,7 @@ def build_manuscript(M):
 
     p_t2_n = doc.add_paragraph()
     r_n2 = p_t2_n.add_run(
-        f"Note: Two-tailed p-values use the Nadeau–Bengio (2003) corrected resampled t-test (K = 15, n_train = 198, n_test = 50, df = 14) on AUC_RF minus AUC_comparator "
+        f"Note: Two-tailed p-values use the Nadeau–Bengio (2003) corrected resampled t-test (K = 15, n_train = 198–199, n_test = 49–50, df = 14) on AUC_RF minus AUC_comparator "
         f"(positive t favors RF). Elastic-Net vs. in-fold best single probe: t = {t_lr_inf}, p = {p_lr_inf}."
     )
     r_n2.italic = True
@@ -851,6 +858,12 @@ def build_manuscript(M):
     p_img2 = doc.add_paragraph()
     apply_text_styling(p_img2, font_size=12, line_spacing=2.0, space_after=0, align=WD_ALIGN_PARAGRAPH.CENTER)
     p_img2.add_run().add_picture(str(BASE_DIR / "extracted_figure_2.png"), width=Inches(5.6))
+
+    # Scrub Word core properties so blinded file metadata carries zero author identity
+    doc.core_properties.author = ""
+    doc.core_properties.last_modified_by = ""
+    doc.core_properties.comments = ""
+    doc.core_properties.title = ""
 
     doc.save(BASE_DIR / MANUSCRIPT_FILENAME)
 
@@ -924,27 +937,13 @@ def build_title_page(ms_counts):
         p_aff.add_run("1 ").font.superscript = True
         p_aff.add_run("Department of Computer Science and Engineering, Vivekananda Institute of Professional Studies – Technical Campus (VIPS-TC), Delhi 110034, India\n")
         p_aff.add_run("2 ").font.superscript = True
-        p_aff.add_run("Department of Applied Science and Humanities, Vivekananda Institute of Professional Studies – Technical Campus (VIPS-TC), Delhi 110034, India")
+        p_aff.add_run("Department of Applied Sciences and Humanities, Vivekananda Institute of Professional Studies – Technical Campus (VIPS-TC), Delhi 110034, India")
         apply_text_styling(p_aff, font_size=12, line_spacing=2.0, space_after=12, align=WD_ALIGN_PARAGRAPH.CENTER)
 
         p_corr = doc.add_paragraph()
         p_corr.add_run("*Corresponding author: ").bold = True
         p_corr.add_run("Parneeta Chaudhary; Email: parneeta@vips.edu")
         apply_text_styling(p_corr, font_size=12, line_spacing=2.0, space_after=12, align=WD_ALIGN_PARAGRAPH.LEFT)
-
-        tp_w_str = f"{tp_word_est}" if tp_word_est is not None else "000"
-        comb_str = f"{ms_counts['ms_excl_refs'] + (tp_word_est or 0):,}"
-
-        p_meta = doc.add_paragraph()
-        p_meta.add_run("Manuscript metadata: ").bold = True
-        p_meta.add_run(
-            f"Original Article, Journal of King Saud University – Science. "
-            f"Word counts: Abstract {ms_counts['abs_with_labels']} words (<= 350); "
-            f"Blinded manuscript {ms_counts['ms_excl_refs']:,} words (excluding {ms_counts['ref_w']} reference words); "
-            f"Title page {tp_w_str} words; Combined total {comb_str} words (< 4,000-word limit). "
-            f"Items: 2 main tables, 2 figures, and 8 supplementary tables."
-        )
-        apply_text_styling(p_meta, font_size=12, line_spacing=2.0, space_after=12, align=WD_ALIGN_PARAGRAPH.JUSTIFY)
 
         add_heading_1(doc, "Declarations and policy statements")
         for lbl, txt in [
@@ -991,6 +990,7 @@ def write_traceability_summary(M):
     nl = M["null"]
     t2 = M["t2"]
     nb = M["nb"]
+    nb_er = M["nb_er"]
     fc = M["fc"]
     er = M["er"]
     lk = M["leak"]
@@ -1061,7 +1061,7 @@ Every number, figure panel, and table cell in `{MANUSCRIPT_FILENAME}` and `Suppl
 |---|---|---|
 | **Table S1** (15-fold outer CV incl. RBF-SVM) | `oof_fold_metrics_all_models.csv` | All 15 splits for RF, LogReg, SVM, CD44, and In-Fold Single Probe |
 | **Table S2** (In-fold single probe selections) | `baseline_comparison_infold_probe.csv` & `oof_fold_metrics_all_models.csv` | CD44 chosen in 9/15 folds (`209835_x_at` x7, `212014_x_at` x2) |
-| **Table S3** (All 8 Nadeau–Bengio t-tests) | `nadeau_bengio_all_comparisons.csv` | All 8 pairwise fold comparisons (`df = 14`, correction factor `0.3192`) |
+| **Table S3** (All 8 primary + 3 ER+ Nadeau–Bengio t-tests) | `nadeau_bengio_all_comparisons.csv` & `nadeau_bengio_er_positive.csv` | Primary $N=248$ (`df = 14`, `cf = 0.3192`) & ER+ $N=186$ (`df = 14`, `cf = 0.3167`: CD44 vs RF `p = 0.172`, LogReg `p = 0.035`, SVM `p = 0.022`) |
 | **Table S4** (Top-20 RF permutation importance) | `importance_stability_RF.csv` | Top 20 probes by 15-fold mean AUC drop across seeds 42, 123, 456 |
 | **Table S5a** (Full-cohort $N=248$ Youden tuning) | `full_cohort_youden_summary.csv` & `full_cohort_youden_folds.csv` | RF Sens `{fc.loc['RF', 'sens_05_str']}` -> `{fc.loc['RF', 'sens_cal_str']}` (`t* = {fc.loc['RF', 't_star_str']}`) |
 | **Table S5b** (ER+ subgroup $N=186$ Youden tuning) | `er_positive_subgroup_and_thresholds.csv` | ER+ CD44 AUC `{er.loc['CD44 Mean Baseline (8 probes)', 'ROC-AUC']}`, RF `{er.loc['Random Forest (22,283 probes)', 'ROC-AUC']}` (Sens `{er.loc['Random Forest (22,283 probes)', 'Sens @ Youden t*']}`) |

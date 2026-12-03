@@ -25,6 +25,7 @@ build_title_page.py
 update_jksus_files.py
 update_manuscript.py
 extracted_figure_1.png
+shap_summary.png
 roc_main.png
 importance_main.png
 importance_stability.png

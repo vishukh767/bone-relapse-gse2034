@@ -53,7 +53,7 @@ Every number, figure panel, and table cell in `Information_leakage_selection_bia
 |---|---|---|
 | **Table S1** (15-fold outer CV incl. RBF-SVM) | `oof_fold_metrics_all_models.csv` | All 15 splits for RF, LogReg, SVM, CD44, and In-Fold Single Probe |
 | **Table S2** (In-fold single probe selections) | `baseline_comparison_infold_probe.csv` & `oof_fold_metrics_all_models.csv` | CD44 chosen in 9/15 folds (`209835_x_at` x7, `212014_x_at` x2) |
-| **Table S3** (All 8 Nadeau–Bengio t-tests) | `nadeau_bengio_all_comparisons.csv` | All 8 pairwise fold comparisons (`df = 14`, correction factor `0.3192`) |
+| **Table S3** (All 8 primary + 3 ER+ Nadeau–Bengio t-tests) | `nadeau_bengio_all_comparisons.csv` & `nadeau_bengio_er_positive.csv` | Primary $N=248$ (`df = 14`, `cf = 0.3192`) & ER+ $N=186$ (`df = 14`, `cf = 0.3167`: CD44 vs RF `p = 0.172`, LogReg `p = 0.035`, SVM `p = 0.022`) |
 | **Table S4** (Top-20 RF permutation importance) | `importance_stability_RF.csv` | Top 20 probes by 15-fold mean AUC drop across seeds 42, 123, 456 |
 | **Table S5a** (Full-cohort $N=248$ Youden tuning) | `full_cohort_youden_summary.csv` & `full_cohort_youden_folds.csv` | RF Sens `0.320 ± 0.106` -> `0.755 ± 0.122` (`t* = 0.258 ± 0.044`) |
 | **Table S5b** (ER+ subgroup $N=186$ Youden tuning) | `er_positive_subgroup_and_thresholds.csv` | ER+ CD44 AUC `0.724 ± 0.105`, RF `0.663 ± 0.102` (Sens `0.602 ± 0.207`) |

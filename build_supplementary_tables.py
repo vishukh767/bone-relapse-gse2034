@@ -147,7 +147,7 @@ def create_supplementary_tables(output_path=None):
     render_apa_table(doc, s1_headers, s1_rows, font_size=8.0, col_left_until=0, pad_v=35, pad_h=45)
     add_supp_note(
         doc,
-        "Note: Metrics evaluated on held-out outer test splits (n_test = 50 in Folds 0–3, n_test = 48 in Fold 4) from oof_fold_metrics_all_models.csv. "
+        "Note: Metrics evaluated on held-out outer test splits (n_test = 50 in Folds 0–2, n_test = 49 in Folds 3–4; n_train = 198–199) from oof_fold_metrics_all_models.csv. "
         "Balanced accuracy (BAcc) evaluated at the default 0.5 probability threshold."
     )
 
@@ -178,14 +178,15 @@ def create_supplementary_tables(output_path=None):
     )
 
     # -------------------------------------------------------------------------
-    # Table S3: All 8 Nadeau-Bengio corrected resampled t-tests
+    # Table S3: All 8 primary (N=248) + 3 ER+ (N=186) Nadeau-Bengio t-tests
     # -------------------------------------------------------------------------
     doc.add_page_break()
     df_nb = pd.read_csv(BASE_DIR / "nadeau_bengio_all_comparisons.csv")
+    df_nb_er = pd.read_csv(BASE_DIR / "nadeau_bengio_er_positive.csv")
     add_supp_title(
         doc,
         "Supplementary Table S3. ",
-        "Nadeau–Bengio (2003) corrected resampled t-tests for 15-fold ROC-AUC comparisons on GSE2034 (N = 248)."
+        "Nadeau–Bengio (2003) corrected resampled t-tests for 15-fold ROC-AUC comparisons on GSE2034 (primary N = 248 and ER+ subgroup N = 186)."
     )
     s3_headers = [
         "Comparison (Model 1 vs. Model 2)", "Mean Diff (1 − 2)", "Var (s²)",
@@ -204,12 +205,26 @@ def create_supplementary_tables(output_path=None):
             f"{r['p_val']:.4f}",
             r["significant_05"],
         ])
-    render_apa_table(doc, s3_headers, s3_rows, font_size=8.5, col_left_until=1, pad_v=50, pad_h=55)
+    for _, r in df_nb_er.iterrows():
+        var_d = float(r["diff_sd"]) ** 2
+        sig = "Yes" if float(r["p_val"]) < 0.05 else "No"
+        s3_rows.append([
+            f"[ER+, N=186] {r['comparison']}",
+            f"{r['mean_diff']:+.4f}",
+            f"{var_d:.4f}",
+            f"{r['correction_factor']:.4f}",
+            f"{r['se_nb']:.4f}",
+            f"{r['t_stat']:.3f}",
+            int(r["df"]),
+            f"{r['p_val']:.4f}",
+            sig,
+        ])
+    render_apa_table(doc, s3_headers, s3_rows, font_size=8.0, col_left_until=1, pad_v=42, pad_h=50)
     add_supp_note(
         doc,
-        "Note: Source: nadeau_bengio_all_comparisons.csv. Formula: t = mean(diff) / sqrt((1/K + n_test/n_train) * var(diff)), "
-        "with K = 15, n_train = 198, n_test = 50, df = 14, correction factor = 1/15 + 50/198 = 0.3192. "
-        "Positive mean difference and t-statistic indicate higher AUC for Model 1."
+        "Note: Sources: nadeau_bengio_all_comparisons.csv (N = 248: K = 15, n_train = 198–199, n_test = 49–50, df = 14, correction factor = 1/15 + 50/198 = 0.3192) "
+        "and nadeau_bengio_er_positive.csv (ER+ N = 186: K = 15, n_train = 148–149, n_test = 37–38, df = 14, mean n_test/n_train = 0.25, correction factor = 0.3167). "
+        "Positive mean difference and t-statistic indicate higher AUC for Model 1. Non-significance across 15 folds reflects limited statistical power rather than equivalence."
     )
 
     # -------------------------------------------------------------------------
@@ -280,7 +295,9 @@ def create_supplementary_tables(output_path=None):
     render_apa_table(doc, s5_headers, s5b_rows, font_size=8.0, col_left_until=1, pad_v=45, pad_h=45)
     add_supp_note(
         doc,
-        "Note: Source: er_positive_subgroup_and_thresholds.csv. Evaluated across identical 5-fold stratified splits restricted to ER+ tumors."
+        "Note: Sources: er_positive_subgroup_and_thresholds.csv and nadeau_bengio_er_positive.csv. All four pipelines were retrained from scratch inside the ER+ subset "
+        "(N = 186; n_train = 148–149, n_test = 37–38) across 15 repeated 5x5 nested CV splits. ER+ Nadeau–Bengio comparisons (df = 14; Table S3): "
+        "CD44 vs. Elastic-Net t = 2.330 (p = 0.035), CD44 vs. RBF-SVM t = 2.581 (p = 0.022), CD44 vs. RF t = 1.438 (p = 0.172)."
     )
 
     # -------------------------------------------------------------------------
@@ -381,6 +398,11 @@ def create_supplementary_tables(output_path=None):
         doc,
         "Note: Mapped to all 27 main items of the TRIPOD+AI reporting guideline. No study registration applies to this retrospective methodological audit."
     )
+
+    doc.core_properties.author = ""
+    doc.core_properties.last_modified_by = ""
+    doc.core_properties.comments = ""
+    doc.core_properties.title = ""
 
     doc.save(output_path)
     print(f"Successfully built complete Supplementary_Tables.docx (Tables S1-S8): {output_path}")

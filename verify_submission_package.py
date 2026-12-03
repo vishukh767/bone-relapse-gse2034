@@ -114,11 +114,9 @@ def main():
 
     tp_doc = docx.Document(tpj_p)
     tp_txt = "\n".join(p.text for p in tp_doc.paragraphs)
-    check(f"{wc['abstract_with_labels']:,}" in tp_txt or str(wc["abstract_with_labels"]) in tp_txt, "Title Page abstract word count matches actual")
-    check(f"{wc['ms_excl_refs']:,}" in tp_txt or str(wc["ms_excl_refs"]) in tp_txt, "Title Page blinded MS word count matches actual")
-    check(f"{wc['combined_total']:,}" in tp_txt or str(wc["combined_total"]) in tp_txt, "Title Page combined word count matches actual")
+    check("Manuscript metadata:" not in tp_txt, "Title Page omits deleted 'Manuscript metadata' / word counts line")
 
-    # 2. Zero leaked artifacts, placeholder removal, URL/author checks & blinding
+    # 2. Zero leaked artifacts, placeholder removal, URL/author checks & strict double-blinding
     ms_doc = docx.Document(ms2_p)
     supp_doc = docx.Document(supp_p)
     ms_all_txt = "\n".join(p.text for p in ms_doc.paragraphs) + "\n" + "\n".join(c.text for t in ms_doc.tables for r in t.rows for c in r.cells)
@@ -132,37 +130,47 @@ def main():
         "Engineering / Scientific Soundness", "You're wrong",
         "[INSERT GITHUB URL]", "[INSERT ZENODO DOI]", "Zenodo", "TBD",
         "[Co-Authors", "[Institution Name", "[Additional Department",
+        "GSE14020", "METABRIC", "n_test = 48",
+        "offer no statistical gain", "statistically indistinguishable", "cannot explain it",
+        "0.80–0.90 on GSE2034",
     ]
     for name, txt in [("Manuscript", ms_all_txt), ("TitlePage", tp_txt), ("Supplementary", supp_all_txt), ("GSE12276", gse_txt)]:
         for pat in banned_leak_strs:
             check(pat not in txt, f"Zero '{pat}' in {name}")
 
-    required_urls = [
+    geo_urls = [
         "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE2034",
         "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE12276",
-        "https://github.com/vishukh767/bone-relapse-gse2034",
     ]
     for name, txt in [("Manuscript", ms_all_txt), ("TitlePage", tp_txt)]:
-        for url in required_urls:
+        for url in geo_urls:
             check(url in txt, f"{name} contains {url}")
+
+    check("link withheld for double-blind review; provided on the title page" in ms_all_txt, "Blinded manuscript masks GitHub URL for double-blind review")
+    check("https://github.com/vishukh767/bone-relapse-gse2034" in tp_txt, "TitlePage contains live GitHub repository URL")
+    check("n_test = 49–50" in ms_all_txt, "Manuscript reports consistent fold test size n_test = 49–50")
+    check("retrained from scratch" in ms_all_txt, "Manuscript explicitly states ER+ models were retrained from scratch")
+    check("p = 0.035" in ms_all_txt and "p = 0.022" in ms_all_txt and "p = 0.172" in ms_all_txt, "Manuscript reports ER+ Nadeau–Bengio t-tests")
 
     for tp_req in [
         "Vishwas Khandelwal",
         "Parneeta Chaudhary",
         "parneeta@vips.edu",
         "Department of Computer Science and Engineering",
-        "Department of Applied Science and Humanities",
+        "Department of Applied Sciences and Humanities",
         "Vivekananda Institute of Professional Studies",
+        "Delhi 110034",
     ]:
         check(tp_req in tp_txt, f"TitlePage contains '{tp_req}'")
 
-    ms_blind_txt = ms_all_txt.replace("https://github.com/vishukh767/bone-relapse-gse2034", "")
     blind_tokens = [
         "Vishwas", "Vishwash", "Khandelwal", "Parneeta", "Chaudhary",
-        "parneeta@vips.edu", "vishukh767", "VIPS-TC", "Vivekananda",
+        "parneeta@vips.edu", "vishukh767", "github.com", "VIPS-TC", "Vivekananda",
     ]
-    bad_blind = [tok for tok in blind_tokens if tok.lower() in ms_blind_txt.lower()]
-    check(not bad_blind, f"Blinded manuscript contains zero author identity (hits={bad_blind})")
+    bad_blind = [tok for tok in blind_tokens if tok.lower() in ms_all_txt.lower()]
+    check(not bad_blind, f"Blinded manuscript contains zero author identity or GitHub handle (hits={bad_blind})")
+    check(not (ms_doc.core_properties.author or ms_doc.core_properties.last_modified_by), "Blinded manuscript Word core metadata scrubbed")
+    check(not (supp_doc.core_properties.author or supp_doc.core_properties.last_modified_by), "Supplementary Tables Word core metadata scrubbed")
 
     # 3. Typography, margins, footers, APA tables, US English, abbreviations
     for name, d in [("Manuscript", ms_doc), ("TitlePage", tp_doc), ("Supplementary", supp_doc)]:
@@ -312,7 +320,11 @@ def main():
     s8_items = [r.cells[1].text.strip() for r in s8.rows[1:]]
     check(s8_items == [str(i) for i in range(1, 28)], f"Supplementary Table S8 contains all 27 TRIPOD+AI items (got {len(s8_items)})")
 
-    # Embedded image hashes
+    # Embedded image hashes & Figure 2 >= 300 dpi check
+    from PIL import Image
+    im2 = Image.open(BASE_DIR / "extracted_figure_2.png")
+    dpi2 = im2.info.get("dpi", (0, 0))[0]
+    check(im2.size[0] >= 2000 and dpi2 >= 300, f"Figure 2 resolution >= 300 dpi & >= 2000 px wide (actual: {im2.size}, dpi={dpi2:.1f})")
     with zipfile.ZipFile(ms2_p) as z:
         h1 = hashlib.md5(z.read("word/media/image1.png")).hexdigest()
         h2 = hashlib.md5(z.read("word/media/image2.png")).hexdigest()

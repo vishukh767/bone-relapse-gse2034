@@ -9,7 +9,7 @@
 ## Authors & Affiliations
 
 - **Vishwas Khandelwal**<sup>1</sup> — Department of Computer Science and Engineering, Vivekananda Institute of Professional Studies – Technical Campus (VIPS-TC), Delhi 110034, India
-- **Parneeta Chaudhary**<sup>2,*</sup> — Department of Applied Science and Humanities, Vivekananda Institute of Professional Studies – Technical Campus (VIPS-TC), Delhi 110034, India
+- **Parneeta Chaudhary**<sup>2,*</sup> — Department of Applied Sciences and Humanities, Vivekananda Institute of Professional Studies – Technical Campus (VIPS-TC), Delhi 110034, India
 
 <sup>*</sup>**Corresponding author:** Parneeta Chaudhary (`parneeta@vips.edu`)
 
@@ -71,7 +71,7 @@ All numbers below trace 1-to-1 to CSV outputs generated inside this repository (
 
 ### 3. ER+ Subgroup ($N = 186$), Leakage Benchmark & Cross-Seed Feature Stability
 
-- **ER+ subgroup ($N = 186$):** Multivariate AUCs dropped to **0.619–0.663** (RF `0.663 ± 0.102`, Elastic-Net `0.619 ± 0.088`, RBF-SVM `0.635 ± 0.091`), while `CD44` mean z-score reached **`0.724 ± 0.105`**; in-fold Youden thresholds raised ER+ RF sensitivity from `0.320 ± 0.154` to `0.602 ± 0.207` (`t* = 0.336 ± 0.076`).
+- **ER+ subgroup ($N = 186$, retrained from scratch inside ER+):** Retrained multivariate AUCs fell to **0.619–0.663** (RF `0.663 ± 0.102`, Elastic-Net `0.619 ± 0.088`, RBF-SVM `0.635 ± 0.091`), while `CD44` mean z-score reached **`0.724 ± 0.105`** (ER+ Nadeau–Bengio $df = 14$: CD44 vs. Elastic-Net `t = 2.330, p = 0.035`; CD44 vs. RBF-SVM `t = 2.581, p = 0.022`; CD44 vs. RF `t = 1.438, p = 0.172`). In-fold Youden thresholds raised ER+ RF sensitivity from `0.320 ± 0.154` to `0.602 ± 0.207` (`t* = 0.336 ± 0.076`).
 - **Information leakage benchmark:** Un-nested global ANOVA screening on real GSE2034 inflated AUCs to **`0.787–0.813`** ($k = 50$) and **`0.820–0.847`** ($k = 200$). On 10 independent synthetic $N(0, 1)$ Gaussian noise matrices ($248 \times 22,283$), strict in-fold screening stayed near chance (`0.500–0.518`), whereas global `k = 50` pre-selection inflated AUCs to **`0.947–0.988`** (`0.970 ± 0.015` Elastic-Net, `0.947 ± 0.031` RF, `0.988 ± 0.009` RBF-SVM).
 - **Cross-seed top-20 RF probe stability:** Pairwise overlap across outer seeds (42, 123, 456) was `3/20` (`J = 0.081`), `3/20` (`J = 0.081`), and `6/20` (`J = 0.176`), giving mean overlap `4.0/20` (**mean Jaccard `J = 0.113`**).
 
@@ -111,9 +111,9 @@ python verify_submission_package.py
   - `figure1_composite_revised.png`, `extracted_figure_2.png`, `figure_1a_empirical_roc.png`
   - `GSE12276_feasibility_report.md`, `TRACEABILITY_SUMMARY.md`
 - **Pipeline, Audit & Build Scripts:**
-  - `run_pipeline.py`, `run_infold_baseline_and_ttest.py`, `run_er_positive_and_threshold_calibration.py`, `run_full_traceability_suite.py`, `generate_oof_and_empirical_roc.py`, `plot_roc_empirical.py`, `generate_revised_figure1.py`, `shap_analysis.py`, `null_rf_svm.py`, `test_noise_leakage.py`, `extra_analyses.py`, `parse_gse12276.py`, `check_emc_overlap.py`, `check_gsm_details.py`, `check_probe_overlap.py`, `jksus_helpers.py`, `build_final_jksus_submission.py`, `build_supplementary_tables.py`, `fix_all_jksus_deliverables.py`, `verify_submission_package.py`
+  - `run_pipeline.py`, `run_infold_baseline_and_ttest.py`, `run_er_positive_and_threshold_calibration.py`, `compute_er_positive_nadeau_bengio.py`, `run_full_traceability_suite.py`, `generate_oof_and_empirical_roc.py`, `plot_roc_empirical.py`, `generate_revised_figure1.py`, `shap_analysis.py`, `null_rf_svm.py`, `test_noise_leakage.py`, `extra_analyses.py`, `parse_gse12276.py`, `check_emc_overlap.py`, `check_gsm_details.py`, `check_probe_overlap.py`, `jksus_helpers.py`, `build_final_jksus_submission.py`, `build_supplementary_tables.py`, `fix_all_jksus_deliverables.py`, `verify_submission_package.py`
 - **Metadata & Saved Result CSVs:**
-  - `GSE2034_clinical_merged.csv`, `gpl96.tsv`, `GSE12276_header.txt`, `results_table_main.csv`, `results_table_secondary.csv`, `oof_predictions_nested_cv.csv`, `oof_fold_metrics_all_models.csv`, `table2_baselines_summary.csv`, `nadeau_bengio_all_comparisons.csv`, `baseline_comparison_infold_probe.csv`, `er_positive_subgroup_and_thresholds.csv`, `full_cohort_youden_summary.csv`, `full_cohort_youden_folds.csv`, `importance_stability_RF.csv`, `shap_top20.csv`, `label_shuffle_null_all3.csv`, `label_shuffle_null_summary.csv`, `leakage_and_noise_benchmark.csv`
+  - `GSE2034_clinical_merged.csv`, `gpl96.tsv`, `GSE12276_header.txt`, `results_table_main.csv`, `results_table_secondary.csv`, `oof_predictions_nested_cv.csv`, `oof_fold_metrics_all_models.csv`, `table2_baselines_summary.csv`, `nadeau_bengio_all_comparisons.csv`, `nadeau_bengio_er_positive.csv`, `baseline_comparison_infold_probe.csv`, `er_positive_subgroup_and_thresholds.csv`, `full_cohort_youden_summary.csv`, `full_cohort_youden_folds.csv`, `importance_stability_RF.csv`, `shap_top20.csv`, `label_shuffle_null_all3.csv`, `label_shuffle_null_summary.csv`, `leakage_and_noise_benchmark.csv`
 
 ---
 

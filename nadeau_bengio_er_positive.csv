@@ -1,0 +1,4 @@
+comparison,model_key,cd44_auc_mean,model_auc_mean,mean_diff,diff_sd,correction_factor,se_nb,t_stat,df,p_val,display_str
+"CD44 Mean Baseline vs. Random Forest (22,283 probes)",RF,0.723632,0.663434,0.060197,0.074384,0.316667,0.041858,1.4381,14,0.172374,"t = 1.438, p = 0.172"
+"CD44 Mean Baseline vs. Elastic-Net Logistic Reg. (22,283 probes)",LogReg,0.723632,0.618941,0.104691,0.079859,0.316667,0.044939,2.3296,14,0.035308,"t = 2.330, p = 0.035"
+"CD44 Mean Baseline vs. RBF Support Vector Machine (22,283 probes)",SVM,0.723632,0.635172,0.08846,0.060912,0.316667,0.034277,2.5807,14,0.021778,"t = 2.581, p = 0.022"
