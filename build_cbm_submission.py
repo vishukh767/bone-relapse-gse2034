@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-build_final_jksus_submission.py
+build_cbm_submission.py
 
 Rebuilds all submission deliverables cleanly from repository CSV outputs for
 Computers in Biology and Medicine (Elsevier) with uniform typography
@@ -17,6 +17,7 @@ import io
 import shutil
 from pathlib import Path
 
+from PIL import Image
 import docx
 import numpy as np
 import pandas as pd
@@ -41,7 +42,7 @@ HARRELL_DOI_URL = "https://doi.org/10.1007/s10549-011-1619-7"
 
 
 # ==============================================================================
-# FORMATTING HELPERS (STRICT JKSUS: TIMES NEW ROMAN 12 PT, DOUBLE-SPACED)
+# FORMATTING HELPERS (CBM: TIMES NEW ROMAN 12 PT, DOUBLE-SPACED)
 # ==============================================================================
 
 def set_run_tnr(run, font_size=12, bold=None, italic=None):
@@ -306,7 +307,7 @@ def write_gse12276_report():
 
 
 # ==============================================================================
-# 2. BLINDED MANUSCRIPT BUILDER (JKSUS_Manuscript_Revised_2.docx & _Revised.docx)
+# 2. SINGLE-ANONYMIZED MANUSCRIPT BUILDER (Computers in Biology and Medicine)
 # ==============================================================================
 def build_manuscript(M):
     t1 = M["t1"]
@@ -478,12 +479,12 @@ def build_manuscript(M):
     p_kw.add_run("Breast cancer; Bone metastasis; Information leakage; External validation; Machine learning; Biomarker stability.")
     apply_text_styling(p_kw, font_size=12, line_spacing=2.0, space_after=12, align=WD_ALIGN_PARAGRAPH.JUSTIFY)
 
-    # 1. Introduction (CBM order: no standalone JKSUS Abbreviations section; abbreviations defined on first use)
+    # 1. Introduction (CBM order: abbreviations defined on first use)
     add_heading_1(doc, "1. Introduction")
     add_body_p(
         doc,
         "Bone is the most frequent site of distant recurrence in breast cancer, especially in estrogen receptor-positive (ER+) disease [1]. "
-        "Early markers of bone tropism help select candidates for adjuvant bisphosphonate or denosumab therapy [2]. "
+        "Early markers of bone tropism help select candidates for adjuvant bisphosphonate therapy [2]. "
         "Since 2005, Gene Expression Omnibus (GEO) cohort GSE2034 has served as a primary testbed for predictive modeling [3]. "
         "It profiles 286 lymph-node-negative primary tumors on Affymetrix HG-U133A microarrays."
     )
@@ -495,7 +496,7 @@ def build_manuscript(M):
         "used an 80/20 split (296 train, 74 validation), and reported ROC-AUCs of 0.921 internally and 0.858 on TCGA data. "
         "By contrast, Zhou and Liu [5] trained a Dysregulated Pathway Based prediction Model (DPBM) on pooled external cohorts (GSE12276, GSE2603, and NKI295) "
         "and evaluated GSE2034 independently, obtaining AUC 0.61 (comparator SVMs 0.60). "
-        "Proposed signatures rarely agree [6]. None entered clinical care."
+        "Random gene sets often match published signatures in breast cancer prognosis [6]. Overlap stayed minimal. None entered care."
     )
     add_body_p(
         doc,
@@ -691,7 +692,7 @@ def build_manuscript(M):
     add_body_p(
         doc,
         f"Under the Nadeau–Bengio test, 22,283-probe models did not differ significantly from single-gene baselines (p = {p_inf} and p = {p_cd44}; Table 2). "
-        f"Statistical power was low. In-fold selection picked CD44 in 9/15 splits (60%). Preclinical studies implicate CD44-high tumor cells and hyaluronan synthesis in bone homing [23, 24]. "
+        f"Statistical power was low. In-fold selection picked CD44 in 9/15 splits (60%). Preclinical studies link CD44+CD24−/low tumor-initiating cells [23] and CD44-driven hyaluronan production to bone metastasis [24]. "
         f"In our SHAP and subgroup results, lower bulk CD44 expression tracked higher bone relapse risk in all GSE2034 patients and in ER+ disease (AUC {er_cd44}). "
         f"Because this inverse pattern persisted within ER+ tumors, ER subtype confounding is unlikely to fully explain it. "
         f"Standard 3' probes sum CD44s and CD44v splice isoforms across compartments. Cell fractions mix. Because ER+ pipelines were retrained from scratch on fewer patients (N = 186; 57 events), "
@@ -743,6 +744,13 @@ def build_manuscript(M):
     add_heading_1(doc, "Funding")
     add_body_p(doc, "This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.")
 
+    add_heading_1(doc, "Ethics statement")
+    add_body_p(
+        doc,
+        "This study analyzed publicly available, de-identified human gene expression and clinical records from NCBI GEO (GSE2034, GSE12276, GSE2603) and Harrell et al. (2012). "
+        "Institutional review board approval and informed consent were not required."
+    )
+
     add_heading_1(doc, "Data and code availability")
     add_body_p(
         doc,
@@ -776,7 +784,7 @@ def build_manuscript(M):
         "[10] L. Ein-Dor, O. Zuk, E. Domany, Thousands of samples are needed to generate a robust gene list for predicting outcome in cancer, Proc. Natl. Acad. Sci. U.S.A. 103 (15) (2006) 5923–5928. https://doi.org/10.1073/pnas.0601231103",
         "[11] J.C. Harrell, A. Prat, J.S. Parker, C. Fan, X. He, L. Carey, et al., Genomic analysis identifies unique signatures predictive of brain, lung, and liver relapse, Breast Cancer Res. Treat. 132 (2) (2012) 523–535. https://doi.org/10.1007/s10549-011-1619-7",
         "[12] G.S. Collins, K.G.M. Moons, P. Dhiman, R.D. Riley, A.L. Beam, B. Van Calster, et al., TRIPOD+AI statement: updated guidance for reporting clinical prediction models that use regression or machine learning methods, BMJ 385 (2024) e078378. https://doi.org/10.1136/bmj-2023-078378",
-        "[13] F. Pedregosa, G. Varoquaux, A. Gramfort, V. Michel, B. Thirion, O. Grisel, et al., Scikit-learn: Machine learning in Python, J. Mach. Learn. Res. 12 (2011) 2825–2830. http://jmlr.org/papers/v12/pedregosa11a.html",
+        "[13] F. Pedregosa, G. Varoquaux, A. Gramfort, V. Michel, B. Thirion, O. Grisel, et al., Scikit-learn: Machine learning in Python, J. Mach. Learn. Res. 12 (2011) 2825–2830. https://jmlr.org/papers/v12/pedregosa11a.html",
         "[14] W.J. Youden, Index for rating diagnostic tests, Cancer 3 (1) (1950) 32–35. https://doi.org/10.1002/1097-0142(1950)3:1<32::aid-cncr2820030106>3.0.co;2-3",
         "[15] C. Nadeau, Y. Bengio, Inference for the Generalization Error, Mach. Learn. 52 (3) (2003) 239–281. https://doi.org/10.1023/A:1024068626366",
         "[16] B. Phipson, G.K. Smyth, Permutation P-values Should Never Be Zero: Calculating Exact P-values When Permutations Are Randomly Drawn, Stat. Appl. Genet. Mol. Biol. 9 (1) (2010) Article 39. https://doi.org/10.2202/1544-6115.1585",
@@ -1124,7 +1132,7 @@ def build_title_page(ms_counts):
 
 def build_highlights_doc():
     bullets = [
-        "Nested CV on GSE2034 yields modest bone-relapse AUCs (0.665-0.695), tied with CD44.",
+        "Nested CV on GSE2034 yields 0.665-0.695 AUCs, comparable to single-gene CD44.",
         "Un-nested screening inflates real AUCs (0.787-0.847) and noise (0.947-0.988).",
         "Frozen GSE2034 models replicate on Erasmus MC GSE12276 (RF AUC 0.701, CD44 0.686).",
         "No frozen model or CD44 generalizes to MSKCC GSE2603 (AUCs 0.406-0.564).",
@@ -1192,6 +1200,14 @@ def write_traceability_summary(M):
         for mk, lbl in t3_models
     )
 
+    w2, h2 = Image.open(BASE_DIR / "extracted_figure_2.png").size
+    w3, h3 = Image.open(BASE_DIR / "figure3_external_validation.png").size
+    ga_path = BASE_DIR / "graphical_abstract.png"
+    ga_line = ""
+    if ga_path.exists():
+        wg, hg = Image.open(ga_path).size
+        ga_line = f"\n* **Graphical Abstract (`graphical_abstract.png`, 300 dpi):** Rendered by `generate_graphical_abstract.py` directly from saved discovery, leakage, stability, ER+ subgroup, and external validation CSVs (`{wg} × {hg}` px landscape)."
+
     md = f"""# Traceability and Verification Summary for Submission
 **Project:** Microarray-Based Breast Cancer Bone Metastasis Prediction Audit (GSE2034 discovery; GSE12276 & GSE2603 external validation)  
 **Target Journal:** *Computers in Biology and Medicine* (Elsevier)  
@@ -1210,8 +1226,8 @@ Every number, figure panel, and table cell in `{MANUSCRIPT_FILENAME}` and `Suppl
 * **Figure 1B (Selection Bias Benchmark):** Plotted dynamically from `leakage_and_noise_benchmark.csv` (rows 1–3).
 * **Figure 1C (Parsimonious Baselines):** Plotted dynamically from `table2_baselines_summary.csv`.
 * **Figure 1D (Cross-Seed Feature Stability):** Computed directly from `importance_stability_RF.csv` (`J = {M['j_42_123']}`, `{M['j_42_456']}`, `{M['j_123_456']}`; Mean `J = {M['j_mean']}`).
-* **Figure 2 (TreeSHAP Beeswarm, 350 dpi):** Rendered by `shap_analysis.py` from `shap_top20.csv` on seed 42 (`2595 × 2275` px).
-* **Figure 3 (External Validation Forest Plot, 350 dpi):** Rendered by `generate_figure3_external_validation.py` directly from `external_validation_results.csv` and `table2_baselines_summary.csv` (`4445 × 1995` px).
+* **Figure 2 (TreeSHAP Beeswarm, 350 dpi):** Rendered by `shap_analysis.py` from `shap_top20.csv` on seed 42 (`{w2} × {h2}` px).
+* **Figure 3 (External Validation Forest Plot, 350 dpi):** Rendered by `generate_figure3_external_validation.py` directly from `external_validation_results.csv` and `table2_baselines_summary.csv` (`{w3} × {h3}` px).{ga_line}
 
 ---
 

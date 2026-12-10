@@ -2,7 +2,7 @@
 """
 generate_revised_figure1.py
 
-Generates the complete 4-panel composite Figure 1 for JKSUS submission directly
+Generates the complete 4-panel composite Figure 1 for Computers in Biology and Medicine submission directly
 from saved repository CSV outputs (zero hardcoded metrics):
 - Panel A: Empirical step-function ROC curves (Random Forest, Elastic-Net, SVM, Chance)
            plotted directly from raw out-of-fold predictions (oof_predictions_nested_cv.csv).

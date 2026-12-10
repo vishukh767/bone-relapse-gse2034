@@ -17,7 +17,8 @@ Every number, figure panel, and table cell in `Information_leakage_selection_bia
 * **Figure 1C (Parsimonious Baselines):** Plotted dynamically from `table2_baselines_summary.csv`.
 * **Figure 1D (Cross-Seed Feature Stability):** Computed directly from `importance_stability_RF.csv` (`J = 0.081`, `0.081`, `0.176`; Mean `J = 0.113`).
 * **Figure 2 (TreeSHAP Beeswarm, 350 dpi):** Rendered by `shap_analysis.py` from `shap_top20.csv` on seed 42 (`2595 × 2275` px).
-* **Figure 3 (External Validation Forest Plot, 350 dpi):** Rendered by `generate_figure3_external_validation.py` directly from `external_validation_results.csv` and `table2_baselines_summary.csv` (`4445 × 1995` px).
+* **Figure 3 (External Validation Forest Plot, 350 dpi):** Rendered by `generate_figure3_external_validation.py` directly from `external_validation_results.csv` and `table2_baselines_summary.csv` (`4725 × 2135` px).
+* **Graphical Abstract (`graphical_abstract.png`, 300 dpi):** Rendered by `generate_graphical_abstract.py` directly from saved discovery, leakage, stability, ER+ subgroup, and external validation CSVs (`3255 × 1302` px landscape).
 
 ---
 

@@ -1,6 +1,6 @@
 """
-Generate JKSUS_Manuscript_Revised.docx and Supplementary_Tables.docx
-Conforming strictly to Journal of King Saud University - Science (JKSUS) specifications.
+Generate CBM manuscript deliverables and Supplementary_Tables.docx
+Conforming strictly to Computers in Biology and Medicine (Elsevier) specifications.
 """
 
 import os

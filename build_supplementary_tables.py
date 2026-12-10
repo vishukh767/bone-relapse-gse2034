@@ -25,7 +25,7 @@ from docx.shared import Inches, Cm, Pt, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.enum.table import WD_TABLE_ALIGNMENT
 
-from jksus_helpers import (
+from cbm_helpers import (
     set_cell_margins,
     set_apa_table_borders,
     add_page_number_to_footer,

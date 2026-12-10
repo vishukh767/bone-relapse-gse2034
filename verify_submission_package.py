@@ -2,7 +2,7 @@
 """
 verify_submission_package.py
 
-Automated end-to-end verification gate (Step 6) across all JKSUS deliverables:
+Automated end-to-end verification gate across all Computers in Biology and Medicine (CBM) deliverables:
 1. Word counts & exact Title Page metadata match
 2. Zero leaked checklist labels, old titles, or author-identity leaks
 3. Uniform Times New Roman 12 pt double-spaced formatting, margins, APA tables, abbreviations, US English
@@ -122,6 +122,7 @@ def main():
     check(3 <= len(hl_bullets) <= 5, f"Highlights has 3-5 bullets (actual: {len(hl_bullets)})")
     bad_hl = [(len(b), b) for b in hl_bullets if len(b) > 85]
     check(not bad_hl, f"All Highlights bullets <= 85 chars incl. spaces ({bad_hl})")
+    check("tied with" not in " ".join(hl_bullets).lower(), "Highlights omits non-equivalence phrase 'tied with'")
 
     # 2. Zero leaked / JKSUS artifacts, placeholder removal, URL/author checks & single-anonymized CBM compliance
     ms_doc = docx.Document(ms2_p)
@@ -164,6 +165,7 @@ def main():
         "CRediT authorship contribution statement",
         "Declaration of competing interest",
         "Funding",
+        "Ethics statement",
         "Data and code availability",
         "Acknowledgements",
         "Declaration of Generative AI and AI-assisted technologies in the writing process",
@@ -178,6 +180,30 @@ def main():
     check("Diagnostic and Prognostic Classification" in ms_all_txt, "Ref [7] Simon 2003 verified Crossref title")
     check("10.1023/A:1024068626366" in ms_all_txt, "Ref [15] Nadeau & Bengio 2003 verified Crossref DOI")
     check("10.1186/1471-2407-14-618" in ms_all_txt, "Ref [5] Zhou & Liu 2014 DOI cited")
+    check("denosumab" not in ms_all_txt.lower(), "Manuscript restricts Ref [2] claim to bisphosphonates")
+    check("CD44+CD24" in ms_all_txt, "Manuscript cites Ref [23] accurately for CD44+CD24-/low cells")
+
+    # Sequential reference numbering [1]..[24] check
+    ms_body_lines, ms_refs_list, mode = [], [], "body"
+    for p in ms_doc.paragraphs:
+        pt = p.text.strip()
+        if pt == "References":
+            mode = "refs"
+            continue
+        if pt == "Figure legends":
+            mode = "legends"
+        if mode in ("body", "legends"):
+            ms_body_lines.append(pt)
+        elif mode == "refs" and pt:
+            ms_refs_list.append(pt)
+    cited_order = []
+    for m in re.finditer(r"\[(\d+(?:[–\-,\s]+\d+)*)\]", "\n".join(ms_body_lines)):
+        for part in re.split(r",\s*", m.group(1)):
+            nums = list(range(*[int(x) + i for i, x in enumerate(re.split(r"[–\-]", part))])) if ("–" in part or "-" in part) else [int(part)]
+            for n in nums:
+                if n not in cited_order:
+                    cited_order.append(n)
+    check(len(ms_refs_list) == 24 and cited_order == list(range(1, 25)), f"Sequential citations [1]..[24] with zero uncited refs (got {len(ms_refs_list)} refs)")
 
     for doc_name, txt in [("Manuscript", ms_all_txt), ("TitlePage", tp_txt)]:
         for req_s in [
@@ -356,6 +382,10 @@ def main():
     im3 = Image.open(BASE_DIR / "figure3_external_validation.png")
     dpi3 = im3.info.get("dpi", (0, 0))[0]
     check(im3.size[0] >= 3000 and dpi3 >= 300, f"Figure 3 resolution >= 300 dpi & >= 3000 px wide (actual: {im3.size}, dpi={dpi3:.1f})")
+    im_ga = Image.open(BASE_DIR / "graphical_abstract.png")
+    dpi_ga = im_ga.info.get("dpi", (0, 0))[0]
+    check(im_ga.size[0] >= 1328 and im_ga.size[1] >= 531 and im_ga.size[0] > im_ga.size[1] and dpi_ga >= 300,
+          f"Graphical Abstract landscape >= 1328x531 & >= 300 dpi (actual: {im_ga.size}, dpi={dpi_ga:.1f})")
     with zipfile.ZipFile(ms2_p) as z:
         h1 = hashlib.md5(z.read("word/media/image1.png")).hexdigest()
         h2 = hashlib.md5(z.read("word/media/image2.png")).hexdigest()

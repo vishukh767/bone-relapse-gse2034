@@ -112,13 +112,14 @@ python run_full_traceability_suite.py
 python check_emc_overlap.py
 python run_external_validation.py
 
-# 4. Empirical Figure 1, 350-dpi SHAP Figure 2 & External Validation Figure 3
+# 4. Empirical Figure 1, 350-dpi SHAP Figure 2, External Validation Figure 3 & Graphical Abstract
 python generate_revised_figure1.py
 python shap_analysis.py
 python generate_figure3_external_validation.py
+python generate_graphical_abstract.py
 
 # 5. Build CBM manuscript, Title Page, Highlights, Supplementary Tables (S1-S10) & reports
-python fix_all_jksus_deliverables.py
+python build_all_deliverables.py
 
 # 6. Automated end-to-end verification suite
 python verify_submission_package.py
@@ -132,12 +133,13 @@ python verify_submission_package.py
   - `Information_leakage_selection_bias_and_parsimonious_baselines_in_microarray-based_breast_cancer_bone_metastasis_prediction.docx` — Single-anonymized main manuscript (199-word Abstract, Tables 1–3, Figures 1–3, CBM back-matter)
   - `Title_Page.docx` — Title page, authors, affiliations, and mandatory CBM declarations
   - `Highlights.docx` — Four manuscript highlights (each <= 85 characters including spaces)
+  - `graphical_abstract.png` — 310-dpi landscape Graphical Abstract (`3255 × 1302` px)
   - `Supplementary_Tables.docx` — Supplementary Tables S1–S10 (14 tables including the 27-item TRIPOD+AI checklist, Stage A audits, and Stage B full external validation matrix)
 - **Figures & Audit Reports:**
-  - `figure1_composite_revised.png`, `extracted_figure_2.png`, `figure3_external_validation.png`, `figure_1a_empirical_roc.png`
+  - `figure1_composite_revised.png`, `extracted_figure_2.png`, `figure3_external_validation.png`, `graphical_abstract.png`, `figure_1a_empirical_roc.png`
   - `GSE12276_feasibility_report.md`, `TRACEABILITY_SUMMARY.md`
 - **Pipeline, Validation & Build Scripts:**
-  - `run_pipeline.py`, `run_infold_baseline_and_ttest.py`, `run_er_positive_and_threshold_calibration.py`, `compute_er_positive_nadeau_bengio.py`, `run_full_traceability_suite.py`, `run_external_validation.py`, `generate_oof_and_empirical_roc.py`, `plot_roc_empirical.py`, `generate_revised_figure1.py`, `generate_figure3_external_validation.py`, `shap_analysis.py`, `null_rf_svm.py`, `test_noise_leakage.py`, `extra_analyses.py`, `parse_gse12276.py`, `check_emc_overlap.py`, `check_gsm_details.py`, `check_probe_overlap.py`, `jksus_helpers.py`, `build_final_jksus_submission.py`, `build_supplementary_tables.py`, `fix_all_jksus_deliverables.py`, `verify_submission_package.py`
+  - `run_pipeline.py`, `run_infold_baseline_and_ttest.py`, `run_er_positive_and_threshold_calibration.py`, `compute_er_positive_nadeau_bengio.py`, `run_full_traceability_suite.py`, `run_external_validation.py`, `generate_oof_and_empirical_roc.py`, `plot_roc_empirical.py`, `generate_revised_figure1.py`, `generate_figure3_external_validation.py`, `generate_graphical_abstract.py`, `shap_analysis.py`, `null_rf_svm.py`, `test_noise_leakage.py`, `extra_analyses.py`, `parse_gse12276.py`, `check_emc_overlap.py`, `check_gsm_details.py`, `check_probe_overlap.py`, `cbm_helpers.py`, `build_cbm_submission.py`, `build_supplementary_tables.py`, `build_all_deliverables.py`, `verify_submission_package.py`
 - **Metadata & Saved Result CSVs:**
   - `GSE2034_clinical_merged.csv`, `gpl96.tsv`, `GSE12276_header.txt`, `results_table_main.csv`, `results_table_secondary.csv`, `oof_predictions_nested_cv.csv`, `oof_fold_metrics_all_models.csv`, `table2_baselines_summary.csv`, `nadeau_bengio_all_comparisons.csv`, `nadeau_bengio_er_positive.csv`, `baseline_comparison_infold_probe.csv`, `er_positive_subgroup_and_thresholds.csv`, `full_cohort_youden_summary.csv`, `full_cohort_youden_folds.csv`, `importance_stability_RF.csv`, `shap_top20.csv`, `label_shuffle_null_all3.csv`, `label_shuffle_null_summary.csv`, `leakage_and_noise_benchmark.csv`, `stage_a_harrell_cohort_counts.csv`, `stage_a_emc_overlap_verified.csv`, `stage_a_gse2603_crosscheck.csv`, `external_validation_results.csv`, `external_validation_predictions.csv`, `external_validation_frozen_model_specs.csv`
 
