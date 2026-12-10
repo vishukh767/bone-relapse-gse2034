@@ -11,6 +11,15 @@ Thumbs.db
 expr.tsv
 expr.tsv.gz
 
+# Raw external GEO series matrices, Excel files, XMLs, and HTML dumps
+external_validation/*.gz
+external_validation/*.xls
+external_validation/*.xlsx
+external_validation/*.html
+external_validation/*.xml
+external_validation/*.pdf
+external_validation/*.docx
+
 # Legacy / superseded drafts, scratch scripts, and old exploratory plots
 manuscript_bone_relapse_prediction.docx
 manuscript_bone_relapse_prediction_2.docx

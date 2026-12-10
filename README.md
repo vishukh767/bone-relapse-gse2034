@@ -2,7 +2,7 @@
 
 **Running title:** Parsimonious baselines and leakage in bone metastasis prediction  
 **Repository:** [https://github.com/vishukh767/bone-relapse-gse2034](https://github.com/vishukh767/bone-relapse-gse2034)  
-**Target Journal:** *Journal of King Saud University – Science* (JKSUS)
+**Target Journal:** *Computers in Biology and Medicine* (Elsevier; single-anonymized review)
 
 ---
 
@@ -15,28 +15,34 @@
 
 ---
 
-## Public Datasets
+## Public Datasets & Curation Audit (Stage A)
 
-All microarray expression matrices and clinical annotations analyzed in this study are publicly hosted at the NCBI Gene Expression Omnibus (GEO):
+All microarray matrices and clinical metadata analyzed in this study are publicly hosted at NCBI GEO and in the supplemental curation of Harrell et al. (*Breast Cancer Res. Treat.* 2012;132(2):523–535, `doi:10.1007/s10549-011-1619-7`):
 
-1. **Discovery / Primary Audit Cohort — GSE2034** (Wang et al., *Lancet* 2005; Affymetrix HG-U133A / GPL96, 22,283 probes, $N = 286$ node-negative primary breast tumors):  
+1. **Discovery Cohort — GSE2034** (Wang et al., *Lancet* 2005; Affymetrix HG-U133A / GPL96, 22,283 probes, $N = 286$ node-negative primary breast tumors):  
    [https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE2034](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE2034)
-   - **Primary contrast ($N = 248$):** 69 bone relapses vs. 179 distant relapse-free controls (using `!Sample_characteristics_ch1 = bone relapses: 1/0`, correcting the web summary label `"Brain relapses"` which lists only 10 events).
+   - **Primary contrast ($N = 248$):** 69 bone relapses vs. 179 distant relapse-free controls (using `!Sample_characteristics_ch1 = bone relapses: 1/0`, correcting the GEO web summary label `"Brain relapses"` which lists 10 events).
    - **Secondary sensitivity cohort ($N = 286$):** 69 bone relapses vs. 217 non-bone controls.
    - **ER-positive subgroup ($N = 186$):** 57 bone relapses vs. 129 relapse-free controls.
-2. **External Validation Feasibility Audit — GSE12276** (Bos et al., *Nature* 2009; Affymetrix HG-U133 Plus 2.0 / GPL570, $N = 204$ primary tumors):  
+2. **External Validation Cohort 1 — GSE12276 / EMC192** (Bos et al., *Nature* 2009; Affymetrix HG-U133 Plus 2.0 / GPL570, $N = 204$ GEO arrays -> **$N = 192$** non-overlapping tumors in Harrell et al. Supplemental Table 3):  
    [https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE12276](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE12276)
-   - Audited in [GSE12276_feasibility_report.md](GSE12276_feasibility_report.md): `other` ($n = 169$), `local` ($n = 19$), `brain + other` ($n = 8$), `brain` ($n = 8$), and **0 isolated bone relapse events**.
+   - Raw GEO metadata pools non-brain distant metastases into `"other"`, whereas Harrell et al. compile organ-specific first/distant relapse (`102` bone, `71` other-site distant, `19` distant-relapse-free `Any relapse = 0`—all 19 annotated as `local` in GEO; ER status: `116 ER+`, `73 ER−`, `3 missing`).
+   - Three-way duplicate audit (`check_emc_overlap.py`: CEL filename normalization stripping `JA-`, exact survival months, rank-1 cross-platform expression correlation across `22,277` shared probes) identified **11 overlapping Erasmus MC patients** in raw GEO `GSE12276` (`r_z = 0.384–0.540`); Harrell et al. had already removed all 11 duplicates plus `GSM308390`, leaving **0 residual patient overlap** in `EMC192`.
+3. **External Validation Cohort 2 — GSE2603 / MSK82** (Minn et al., *Nature* 2005; Affymetrix HG-U133A / GPL96, **82** primary tumors after excluding 22 MDA-MB-231 cell-line samples and 17 tumors lacking follow-up):  
+   [https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE2603](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE2603)
+   - Cross-check (`stage_a_gse2603_crosscheck.csv`): **82/82 (100%)** match between GEO (`bm event`, `path er status`) and Harrell et al. on bone relapse (`14` positive, `68` negative) and ER status (`46 ER+`, `36 ER−`), with 3 non-bone/non-lung discrepancies on overall relapse (`GSM50062`, `GSM50100`, `GSM50102`: GEO `met event = 1` vs. Harrell `Any relapse = 0`).
+4. **Harrell Supplemental Table 3 Cohort Counts ($N = 855$ total; `stage_a_harrell_cohort_counts.csv`):**  
+   `EMC192 = 192` (`102` bone, `71` other, `19` `Any=0`), `EMC286 = 286` (`69` bone, `26` other, `191` `Any=0`), `MSK82 = 82` (`14` bone, `10` other, `58` `Any=0`), `NKI295 = 295` (`53` bone, `31` other, `211` `Any=0`; omitted to keep single-platform Affymetrix GPL96/GPL570 probe identity across `22,277` shared probes with zero missing values).
 
 ### Regenerating `expr.tsv` from NCBI GEO
 
-The raw expression matrix (`expr.tsv`, ~37.5 MB) is excluded from Git tracking via `.gitignore`. Download `GSE2034_series_matrix.txt.gz` from the GSE2034 GEO page above and extract `expr.tsv` (`probes x GSM`):
+The raw expression matrix (`expr.tsv`, ~37.5 MB) and compressed raw GEO series matrices (`external_validation/*.gz`, `*.xls`) are excluded from Git tracking via `.gitignore`. Download `GSE2034_series_matrix.txt.gz` from the GSE2034 GEO page above and extract `expr.tsv` (`probes x GSM`):
 
 ```bash
 zcat GSE2034_series_matrix.txt.gz | sed -n '/series_matrix_table_begin/,/series_matrix_table_end/p' | grep -v '^!' | sed 's/"//g' > expr.tsv
 ```
 
-On Windows PowerShell/Python, unzip `GSE2034_series_matrix.txt.gz`, keep lines strictly between `!series_matrix_table_begin` and `!series_matrix_table_end`, remove header `!` lines, strip quotes, and save as tab-separated `expr.tsv` in the repository root. Note that `GSE2034_clinical_merged.csv` and `gpl96.tsv` are included directly in this repository, and all downstream `.csv` result tables are committed for verification without re-running raw training.
+On Windows PowerShell/Python, unzip `GSE2034_series_matrix.txt.gz`, keep lines strictly between `!series_matrix_table_begin` and `!series_matrix_table_end`, remove header `!` lines, strip quotes, and save as tab-separated `expr.tsv` in the repository root. Note that `GSE2034_clinical_merged.csv`, `gpl96.tsv`, and all downstream `.csv` result tables are committed directly in this repository for verification without re-running raw training.
 
 ---
 
@@ -69,10 +75,23 @@ All numbers below trace 1-to-1 to CSV outputs generated inside this repository (
 
 - Unbiased in-fold `SelectKBest(k=1)` selected a `CD44` probe in **9 / 15** training folds (`209835_x_at` in 7 folds; `212014_x_at` in 2 folds). Elastic-Net vs. in-fold single probe: `t = 0.959, p = 0.354`.
 
-### 3. ER+ Subgroup ($N = 186$), Leakage Benchmark & Cross-Seed Feature Stability
+### 3. Frozen External Validation (Stage B; `22,277` Shared Affymetrix Probes, Zero Overlap)
+
+| Model / Baseline | GSE12276 Primary (`102 vs 19`) | GSE12276 Secondary (`102 vs 90`) | GSE2603 Primary (`14 vs 55`) | GSE2603 Secondary (`14 vs 68`) |
+|---|---|---|---|---|
+| **CD44 mean z-score (no training)** | 0.686 (0.542–0.829) | 0.594 (0.513–0.675) | 0.406 (0.237–0.576) | 0.447 (0.278–0.616) |
+| **Single-probe [CD44 (`209835_x_at`)]** | 0.698 (0.554–0.842) | 0.606 (0.526–0.686) | 0.370 (0.205–0.535) | 0.404 (0.241–0.568) |
+| **Random Forest (`k = 200`, frozen)** | 0.701 (0.586–0.817) | 0.614 (0.535–0.694) | 0.532 (0.379–0.686) | 0.517 (0.364–0.669) |
+| **Elastic-Net LogReg (`k = 200`, frozen)** | 0.591 (0.449–0.733) | 0.563 (0.481–0.644) | 0.540 (0.382–0.699) | 0.518 (0.362–0.674) |
+| **RBF-SVM (`k = 200`, frozen)** | 0.669 (0.545–0.793) | 0.607 (0.527–0.686) | 0.564 (0.412–0.715) | 0.557 (0.406–0.708) |
+
+- **Benchmark positioning (Stage C):** Zhou and Liu (*BMC Cancer* 2014;14:618) trained DPBM across pooled external cohorts (`GSE12276`, `GSE2603`, `NKI295`) and reported **AUC = 0.61** on independent `GSE2034` (`SVM = 0.60`). Albaradei et al. (*Front. Genet.* 2021;12:771092) screened DEGs via ImaGEO across 5 pooled cohorts (`370` tumors) prior to an 80/20 split, reporting **92.11%** internal and **85.78%** TCGA AUCs.
+- **ER+ subgroup validation (`Table S10b`):** Within `GSE12276` ER+ primary patients (`74 vs 11`), full-cohort frozen RF scored `0.683 (0.525–0.841)` and untrained CD44 scored `0.612 (0.394–0.830)`, while ER+-retrained frozen pipelines scored `0.459–0.630`; within `GSE2603` ER+ primary patients (`9 vs 33`), all ER+-trained (`0.404–0.519`) and full-cohort (`0.431–0.549`) comparators stayed near chance.
+
+### 4. ER+ Subgroup ($N = 186$), Leakage Benchmark & Cross-Seed Feature Stability
 
 - **ER+ subgroup ($N = 186$, retrained from scratch inside ER+):** Retrained multivariate AUCs fell to **0.619–0.663** (RF `0.663 ± 0.102`, Elastic-Net `0.619 ± 0.088`, RBF-SVM `0.635 ± 0.091`), while `CD44` mean z-score reached **`0.724 ± 0.105`** (ER+ Nadeau–Bengio $df = 14$: CD44 vs. Elastic-Net `t = 2.330, p = 0.035`; CD44 vs. RBF-SVM `t = 2.581, p = 0.022`; CD44 vs. RF `t = 1.438, p = 0.172`). In-fold Youden thresholds raised ER+ RF sensitivity from `0.320 ± 0.154` to `0.602 ± 0.207` (`t* = 0.336 ± 0.076`).
-- **Information leakage benchmark:** Un-nested global ANOVA screening on real GSE2034 inflated AUCs to **`0.787–0.813`** ($k = 50$) and **`0.820–0.847`** ($k = 200$). On 10 independent synthetic $N(0, 1)$ Gaussian noise matrices ($248 \times 22,283$), strict in-fold screening stayed near chance (`0.500–0.518`), whereas global `k = 50` pre-selection inflated AUCs to **`0.947–0.988`** (`0.970 ± 0.015` Elastic-Net, `0.947 ± 0.031` RF, `0.988 ± 0.009` RBF-SVM).
+- **Information leakage benchmark:** Un-nested global ANOVA screening on real GSE2034 inflated AUCs to **`0.787–0.813`** ($k = 50$) and **`0.820–0.847`** ($k = 200$). On 10 independent synthetic $N(0, 1)$ Gaussian noise matrices ($248 \times 22,283$), strict in-fold screening stayed near chance (`0.518 ± 0.096` / `0.500 ± 0.097` / `0.518 ± 0.091`), whereas global `k = 50` pre-selection inflated AUCs to **`0.947–0.988`** (`0.970 ± 0.015` Elastic-Net, `0.947 ± 0.031` RF, `0.988 ± 0.009` RBF-SVM).
 - **Cross-seed top-20 RF probe stability:** Pairwise overlap across outer seeds (42, 123, 456) was `3/20` (`J = 0.081`), `3/20` (`J = 0.081`), and `6/20` (`J = 0.176`), giving mean overlap `4.0/20` (**mean Jaccard `J = 0.113`**).
 
 ---
@@ -89,13 +108,19 @@ python run_pipeline.py --secondary
 # 2. Full CSV traceability suite (baselines, Nadeau-Bengio, Youden, leakage & noise, 100-perm nulls)
 python run_full_traceability_suite.py
 
-# 3. Empirical step-function composite Figure 1 (reads CSVs + OOF predictions)
-python generate_revised_figure1.py
+# 3. Stage A duplicate & cohort audit + Stage B external validation (requires raw files in external_validation/)
+python check_emc_overlap.py
+python run_external_validation.py
 
-# 4. Build manuscript, Title Page, Supplementary Tables (S1-S8), and reports from CSVs
+# 4. Empirical Figure 1, 350-dpi SHAP Figure 2 & External Validation Figure 3
+python generate_revised_figure1.py
+python shap_analysis.py
+python generate_figure3_external_validation.py
+
+# 5. Build CBM manuscript, Title Page, Highlights, Supplementary Tables (S1-S10) & reports
 python fix_all_jksus_deliverables.py
 
-# 5. Automated end-to-end verification suite
+# 6. Automated end-to-end verification suite
 python verify_submission_package.py
 ```
 
@@ -103,17 +128,18 @@ python verify_submission_package.py
 
 ## Repository Layout
 
-- **Submission Documents:**
-  - `Information_leakage_selection_bias_and_parsimonious_baselines_in_microarray-based_breast_cancer_bone_metastasis_prediction.docx` — Blinded main manuscript
-  - `Title_Page.docx` — Title page, authors, affiliations, declarations, and exact word counts
-  - `Supplementary_Tables.docx` — Supplementary Tables S1–S8 (including the 27-item TRIPOD+AI checklist)
+- **CBM Submission Documents:**
+  - `Information_leakage_selection_bias_and_parsimonious_baselines_in_microarray-based_breast_cancer_bone_metastasis_prediction.docx` — Single-anonymized main manuscript (199-word Abstract, Tables 1–3, Figures 1–3, CBM back-matter)
+  - `Title_Page.docx` — Title page, authors, affiliations, and mandatory CBM declarations
+  - `Highlights.docx` — Four manuscript highlights (each <= 85 characters including spaces)
+  - `Supplementary_Tables.docx` — Supplementary Tables S1–S10 (14 tables including the 27-item TRIPOD+AI checklist, Stage A audits, and Stage B full external validation matrix)
 - **Figures & Audit Reports:**
-  - `figure1_composite_revised.png`, `extracted_figure_2.png`, `figure_1a_empirical_roc.png`
+  - `figure1_composite_revised.png`, `extracted_figure_2.png`, `figure3_external_validation.png`, `figure_1a_empirical_roc.png`
   - `GSE12276_feasibility_report.md`, `TRACEABILITY_SUMMARY.md`
-- **Pipeline, Audit & Build Scripts:**
-  - `run_pipeline.py`, `run_infold_baseline_and_ttest.py`, `run_er_positive_and_threshold_calibration.py`, `compute_er_positive_nadeau_bengio.py`, `run_full_traceability_suite.py`, `generate_oof_and_empirical_roc.py`, `plot_roc_empirical.py`, `generate_revised_figure1.py`, `shap_analysis.py`, `null_rf_svm.py`, `test_noise_leakage.py`, `extra_analyses.py`, `parse_gse12276.py`, `check_emc_overlap.py`, `check_gsm_details.py`, `check_probe_overlap.py`, `jksus_helpers.py`, `build_final_jksus_submission.py`, `build_supplementary_tables.py`, `fix_all_jksus_deliverables.py`, `verify_submission_package.py`
+- **Pipeline, Validation & Build Scripts:**
+  - `run_pipeline.py`, `run_infold_baseline_and_ttest.py`, `run_er_positive_and_threshold_calibration.py`, `compute_er_positive_nadeau_bengio.py`, `run_full_traceability_suite.py`, `run_external_validation.py`, `generate_oof_and_empirical_roc.py`, `plot_roc_empirical.py`, `generate_revised_figure1.py`, `generate_figure3_external_validation.py`, `shap_analysis.py`, `null_rf_svm.py`, `test_noise_leakage.py`, `extra_analyses.py`, `parse_gse12276.py`, `check_emc_overlap.py`, `check_gsm_details.py`, `check_probe_overlap.py`, `jksus_helpers.py`, `build_final_jksus_submission.py`, `build_supplementary_tables.py`, `fix_all_jksus_deliverables.py`, `verify_submission_package.py`
 - **Metadata & Saved Result CSVs:**
-  - `GSE2034_clinical_merged.csv`, `gpl96.tsv`, `GSE12276_header.txt`, `results_table_main.csv`, `results_table_secondary.csv`, `oof_predictions_nested_cv.csv`, `oof_fold_metrics_all_models.csv`, `table2_baselines_summary.csv`, `nadeau_bengio_all_comparisons.csv`, `nadeau_bengio_er_positive.csv`, `baseline_comparison_infold_probe.csv`, `er_positive_subgroup_and_thresholds.csv`, `full_cohort_youden_summary.csv`, `full_cohort_youden_folds.csv`, `importance_stability_RF.csv`, `shap_top20.csv`, `label_shuffle_null_all3.csv`, `label_shuffle_null_summary.csv`, `leakage_and_noise_benchmark.csv`
+  - `GSE2034_clinical_merged.csv`, `gpl96.tsv`, `GSE12276_header.txt`, `results_table_main.csv`, `results_table_secondary.csv`, `oof_predictions_nested_cv.csv`, `oof_fold_metrics_all_models.csv`, `table2_baselines_summary.csv`, `nadeau_bengio_all_comparisons.csv`, `nadeau_bengio_er_positive.csv`, `baseline_comparison_infold_probe.csv`, `er_positive_subgroup_and_thresholds.csv`, `full_cohort_youden_summary.csv`, `full_cohort_youden_folds.csv`, `importance_stability_RF.csv`, `shap_top20.csv`, `label_shuffle_null_all3.csv`, `label_shuffle_null_summary.csv`, `leakage_and_noise_benchmark.csv`, `stage_a_harrell_cohort_counts.csv`, `stage_a_emc_overlap_verified.csv`, `stage_a_gse2603_crosscheck.csv`, `external_validation_results.csv`, `external_validation_predictions.csv`, `external_validation_frozen_model_specs.csv`
 
 ---
 

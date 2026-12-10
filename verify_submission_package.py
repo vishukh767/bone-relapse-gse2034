@@ -97,26 +97,33 @@ def main():
         "microarray-based_breast_cancer_bone_metastasis_prediction.docx"
     )
     tpj_p = BASE_DIR / "Title_Page.docx"
+    hl_p = BASE_DIR / "Highlights.docx"
     supp_p = BASE_DIR / "Supplementary_Tables.docx"
     gse_p = BASE_DIR / "GSE12276_feasibility_report.md"
 
     # File presence & removal of superseded files
     check(ms2_p.exists(), f"Canonical manuscript exists ({ms2_p.name})")
     check(tpj_p.exists(), "Canonical Title_Page.docx exists")
+    check(hl_p.exists(), "Mandatory CBM Highlights.docx exists")
     for legacy_name in ("JKSUS_Manuscript_Revised.docx", "JKSUS_Manuscript_Revised_2.docx", "JKSUS_Title_Page.docx"):
         check(not (BASE_DIR / legacy_name).exists(), f"Superseded file removed ({legacy_name})")
 
-    # 1. Word counts & metadata concordance
+    # 1. Word counts & CBM <= 250-word abstract + <= 85-char highlights
     wc = count_doc_words_breakdown(ms2_p, tpj_p)
     print(f"  Word breakdown: {wc}")
-    check(wc["abstract_with_labels"] <= 340, f"Abstract <= 340 words (actual: {wc['abstract_with_labels']})")
-    check(wc["combined_total"] <= 3900, f"Combined Title Page + Blinded MS <= 3,900 words (actual: {wc['combined_total']})")
+    check(wc["abstract_with_labels"] <= 250, f"CBM Abstract <= 250 words (actual: {wc['abstract_with_labels']})")
 
     tp_doc = docx.Document(tpj_p)
     tp_txt = "\n".join(p.text for p in tp_doc.paragraphs)
     check("Manuscript metadata:" not in tp_txt, "Title Page omits deleted 'Manuscript metadata' / word counts line")
 
-    # 2. Zero leaked artifacts, placeholder removal, URL/author checks & strict double-blinding
+    hl_doc = docx.Document(hl_p)
+    hl_bullets = [p.text.strip() for p in hl_doc.paragraphs if p.text.strip() and p.text.strip() != "Highlights"]
+    check(3 <= len(hl_bullets) <= 5, f"Highlights has 3-5 bullets (actual: {len(hl_bullets)})")
+    bad_hl = [(len(b), b) for b in hl_bullets if len(b) > 85]
+    check(not bad_hl, f"All Highlights bullets <= 85 chars incl. spaces ({bad_hl})")
+
+    # 2. Zero leaked / JKSUS artifacts, placeholder removal, URL/author checks & single-anonymized CBM compliance
     ms_doc = docx.Document(ms2_p)
     supp_doc = docx.Document(supp_p)
     ms_all_txt = "\n".join(p.text for p in ms_doc.paragraphs) + "\n" + "\n".join(c.text for t in ms_doc.tables for r in t.rows for c in r.cells)
@@ -133,47 +140,59 @@ def main():
         "GSE14020", "METABRIC", "n_test = 48",
         "offer no statistical gain", "statistically indistinguishable", "cannot explain it",
         "0.80–0.90 on GSE2034",
+        "Journal of King Saud University", "JKSUS",
+        "Disclosure of funding", "Disclosure of conflict of interest",
+        "link withheld for double-blind review",
+        "External skeletal validation was not possible here",
     ]
     for name, txt in [("Manuscript", ms_all_txt), ("TitlePage", tp_txt), ("Supplementary", supp_all_txt), ("GSE12276", gse_txt)]:
         for pat in banned_leak_strs:
             check(pat not in txt, f"Zero '{pat}' in {name}")
 
-    geo_urls = [
+    required_urls = [
         "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE2034",
         "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE12276",
+        "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE2603",
+        "https://doi.org/10.1007/s10549-011-1619-7",
+        "https://github.com/vishukh767/bone-relapse-gse2034",
     ]
     for name, txt in [("Manuscript", ms_all_txt), ("TitlePage", tp_txt)]:
-        for url in geo_urls:
+        for url in required_urls:
             check(url in txt, f"{name} contains {url}")
 
-    check("link withheld for double-blind review; provided on the title page" in ms_all_txt, "Blinded manuscript masks GitHub URL for double-blind review")
-    check("https://github.com/vishukh767/bone-relapse-gse2034" in tp_txt, "TitlePage contains live GitHub repository URL")
+    cbm_sections = [
+        "CRediT authorship contribution statement",
+        "Declaration of competing interest",
+        "Funding",
+        "Data and code availability",
+        "Acknowledgements",
+        "Declaration of Generative AI and AI-assisted technologies in the writing process",
+    ]
+    for sec_h in cbm_sections:
+        check(sec_h in ms_all_txt, f"Manuscript contains CBM heading '{sec_h}'")
+
     check("n_test = 49–50" in ms_all_txt, "Manuscript reports consistent fold test size n_test = 49–50")
     check("retrained from scratch" in ms_all_txt, "Manuscript explicitly states ER+ models were retrained from scratch")
+    check("may reflect both reduced training sample size" in ms_all_txt, "Manuscript softened ER+ interpretation ('may reflect both...')")
     check("p = 0.035" in ms_all_txt and "p = 0.022" in ms_all_txt and "p = 0.172" in ms_all_txt, "Manuscript reports ER+ Nadeau–Bengio t-tests")
+    check("Diagnostic and Prognostic Classification" in ms_all_txt, "Ref [7] Simon 2003 verified Crossref title")
+    check("10.1023/A:1024068626366" in ms_all_txt, "Ref [15] Nadeau & Bengio 2003 verified Crossref DOI")
+    check("10.1186/1471-2407-14-618" in ms_all_txt, "Ref [5] Zhou & Liu 2014 DOI cited")
 
-    for tp_req in [
-        "Vishwas Khandelwal",
-        "Parneeta Chaudhary",
-        "parneeta@vips.edu",
-        "Department of Computer Science and Engineering",
-        "Department of Applied Sciences and Humanities",
-        "Vivekananda Institute of Professional Studies",
-        "Delhi 110034",
-    ]:
-        check(tp_req in tp_txt, f"TitlePage contains '{tp_req}'")
+    for doc_name, txt in [("Manuscript", ms_all_txt), ("TitlePage", tp_txt)]:
+        for req_s in [
+            "Vishwas Khandelwal",
+            "Parneeta Chaudhary",
+            "parneeta@vips.edu",
+            "Department of Computer Science and Engineering",
+            "Department of Applied Sciences and Humanities",
+            "Vivekananda Institute of Professional Studies",
+            "Delhi 110034",
+        ]:
+            check(req_s in txt, f"{doc_name} contains '{req_s}'")
 
-    blind_tokens = [
-        "Vishwas", "Vishwash", "Khandelwal", "Parneeta", "Chaudhary",
-        "parneeta@vips.edu", "vishukh767", "github.com", "VIPS-TC", "Vivekananda",
-    ]
-    bad_blind = [tok for tok in blind_tokens if tok.lower() in ms_all_txt.lower()]
-    check(not bad_blind, f"Blinded manuscript contains zero author identity or GitHub handle (hits={bad_blind})")
-    check(not (ms_doc.core_properties.author or ms_doc.core_properties.last_modified_by), "Blinded manuscript Word core metadata scrubbed")
-    check(not (supp_doc.core_properties.author or supp_doc.core_properties.last_modified_by), "Supplementary Tables Word core metadata scrubbed")
-
-    # 3. Typography, margins, footers, APA tables, US English, abbreviations
-    for name, d in [("Manuscript", ms_doc), ("TitlePage", tp_doc), ("Supplementary", supp_doc)]:
+    # 3. Typography, margins, footers, APA tables, US English
+    for name, d in [("Manuscript", ms_doc), ("TitlePage", tp_doc), ("Highlights", hl_doc), ("Supplementary", supp_doc)]:
         sec = d.sections[0]
         check(
             abs(sec.top_margin.cm - 2.5) < 0.05 and abs(sec.bottom_margin.cm - 2.5) < 0.05
@@ -183,8 +202,8 @@ def main():
         ftr_xml = sec.footer._element.xml
         check("PAGE" in ftr_xml and sec.footer.paragraphs[0].alignment == docx.enum.text.WD_ALIGN_PARAGRAPH.RIGHT, f"{name} bottom-right page number")
 
-    # Non-table 12pt double-spaced Times New Roman check for MS & TP
-    for name, d in [("Manuscript", ms_doc), ("TitlePage", tp_doc)]:
+    # Non-table 12pt double-spaced Times New Roman check
+    for name, d in [("Manuscript", ms_doc), ("TitlePage", tp_doc), ("Highlights", hl_doc)]:
         bad_font, bad_size, bad_ls = [], [], []
         for idx, p in enumerate(d.paragraphs):
             if not p.text.strip():
@@ -208,16 +227,16 @@ def main():
             v_b = [v for v in re.findall(r'w:(?:left|right|insideV)[^>]*w:val="([^"]+)"', xml) if v != "none"]
             check("w:shd" not in xml and not v_b, f"{name} Table {ti+1} formal 3-line booktabs (no shading, no vertical rules)")
 
-    # End pages sequence in MS
-    t2_idx = next(i for i, p in enumerate(ms_doc.paragraphs) if p.text.strip().startswith("Table 2."))
+    # End pages sequence in MS (Figure legends, Tables 1-3, Figures 1-3)
+    t3_idx = next(i for i, p in enumerate(ms_doc.paragraphs) if p.text.strip().startswith("Table 3."))
     page_markers = []
     for i, p in enumerate(ms_doc.paragraphs):
         t = p.text.strip()
-        if t in ["Figure legends"] or t.startswith(("Table 1.", "Table 2.")) or (i > t2_idx and t.startswith(("Figure 1.", "Figure 2."))):
+        if t in ["Figure legends"] or t.startswith(("Table 1.", "Table 2.", "Table 3.")) or (i > t3_idx and t.startswith(("Figure 1.", "Figure 2.", "Figure 3."))):
             has_pb = bool(p._element.xpath('.//w:br[@w:type="page"]')) or (i > 0 and bool(ms_doc.paragraphs[i-1]._element.xpath('.//w:br[@w:type="page"]')))
             page_markers.append((i, t[:25], has_pb))
     print("  End-section markers:", page_markers)
-    check(len(page_markers) == 5 and all(pm[2] for pm in page_markers), "Figure legends, Table 1, Table 2, Figure 1, Figure 2 each start on own separate page")
+    check(len(page_markers) == 7 and all(pm[2] for pm in page_markers), "Figure legends, Tables 1-3, Figures 1-3 each start on own separate page")
 
     # British spellings outside References
     refs_idx = next(i for i, p in enumerate(ms_doc.paragraphs) if p.text.strip() == "References")
@@ -227,20 +246,14 @@ def main():
     found_uk = [w for w in uk_words if re.search(r"\b" + w + r"\b", body_no_refs, re.I)]
     check(not found_uk, f"Zero British spellings outside References ({found_uk})")
 
-    # Abbreviations check
-    abbr_p = next(p.text for p in ms_doc.paragraphs if "ANOVA:" in p.text)
-    abbr_keys = re.findall(r"\b([A-Za-z][A-Za-z0-9]*):", abbr_p)
-    ms_after_abbr = "\n".join(p.text for p in ms_doc.paragraphs if p.text != abbr_p) + "\n" + "\n".join(c.text for t in ms_doc.tables for r in t.rows for c in r.cells)
-    unused_abbrs = [a for a in abbr_keys if len(re.findall(r"\b" + re.escape(a) + r"\b", ms_after_abbr)) == 0]
-    check(not unused_abbrs, f"All listed abbreviations used in manuscript ({abbr_keys}; unused={unused_abbrs})")
-
     # 4. Stylometric checks across prose paragraphs (Abstract + Sections 1..5)
+    cred_idx = next(i for i, p in enumerate(ms_doc.paragraphs) if p.text.strip() == "CRediT authorship contribution statement")
     prose = []
-    for p in ms_doc.paragraphs[:refs_idx]:
+    for p in ms_doc.paragraphs[:cred_idx]:
         t = p.text.strip()
-        if not t or len(t.split()) < 15 or t.startswith(("Keywords:", "Running title:", "ANOVA:")):
+        if not t or len(t.split()) < 15:
             continue
-        if t in ["Acknowledgement", "Disclosure of funding", "Disclosure of conflict of interest"] or t.startswith(("The authors ", "This research ")):
+        if t.startswith(("Keywords:", "Running title:", "1 Department", "2 Department", "*Corresponding")):
             continue
         prose.append(t)
 
@@ -313,25 +326,46 @@ def main():
         check(cells[3] == row_sum["bacc_str"], f"Table 2 '{cells[0]}' BAcc matches CSV ({cells[3]})")
         check("—" not in cells[4], f"Table 2 '{cells[0]}' has no em-dash placeholder ({cells[4]})")
 
-    # Supplementary checks: Table S1 has SVM, Table S8 has 27 items
+    # Table 3 external validation concordance against external_validation_results.csv
+    df_ext = pd.read_csv(BASE_DIR / "external_validation_results.csv")
+    ext_12p = df_ext[df_ext["eval_label"] == "GSE12276 (EMC192) Primary [local-only controls]"].set_index("model_key")
+    ext_12s = df_ext[df_ext["eval_label"] == "GSE12276 (EMC192) Secondary [bone vs all non-bone]"].set_index("model_key")
+    ext_26p = df_ext[df_ext["eval_label"] == "GSE2603 (MSK82) Primary [GEO relapse-free]"].set_index("model_key")
+    ext_26s = df_ext[df_ext["eval_label"] == "GSE2603 (MSK82) Secondary [bone vs all non-bone]"].set_index("model_key")
+    t3 = ms_doc.tables[2]
+    for r_i, mk in enumerate(["CD44_mean", "InFoldSingle", "RF", "LogReg", "SVM"], start=1):
+        cells = [c.text.strip() for c in t3.rows[r_i].cells]
+        check(cells[1] == ext_12p.loc[mk, "auc_ci_str"], f"Table 3 '{mk}' GSE12276 Primary matches CSV ({cells[1]})")
+        check(cells[2] == ext_12s.loc[mk, "auc_ci_str"], f"Table 3 '{mk}' GSE12276 Secondary matches CSV ({cells[2]})")
+        check(cells[3] == ext_26p.loc[mk, "auc_ci_str"], f"Table 3 '{mk}' GSE2603 Primary matches CSV ({cells[3]})")
+        check(cells[4] == ext_26s.loc[mk, "auc_ci_str"], f"Table 3 '{mk}' GSE2603 Secondary matches CSV ({cells[4]})")
+
+    # Supplementary checks: Table S1 has SVM, Table S8 has 27 items, Tables S9 & S10 present
     s1_hdr = " ".join(c.text for c in supp_doc.tables[0].rows[0].cells)
     check("SVM AUC" in s1_hdr, "Supplementary Table S1 includes RBF-SVM")
-    s8 = supp_doc.tables[8] if len(supp_doc.tables) == 9 else supp_doc.tables[-1]
+    check(len(supp_doc.tables) == 14, f"Supplementary Tables has all 14 tables (S1-S4, S5a-b, S6-S8, S9a-c, S10a-b; got {len(supp_doc.tables)})")
+    s8 = supp_doc.tables[8]
     s8_items = [r.cells[1].text.strip() for r in s8.rows[1:]]
     check(s8_items == [str(i) for i in range(1, 28)], f"Supplementary Table S8 contains all 27 TRIPOD+AI items (got {len(s8_items)})")
 
-    # Embedded image hashes & Figure 2 >= 300 dpi check
+    # Embedded image hashes & Figure 2/3 >= 300 dpi check
     from PIL import Image
     im2 = Image.open(BASE_DIR / "extracted_figure_2.png")
     dpi2 = im2.info.get("dpi", (0, 0))[0]
     check(im2.size[0] >= 2000 and dpi2 >= 300, f"Figure 2 resolution >= 300 dpi & >= 2000 px wide (actual: {im2.size}, dpi={dpi2:.1f})")
+    im3 = Image.open(BASE_DIR / "figure3_external_validation.png")
+    dpi3 = im3.info.get("dpi", (0, 0))[0]
+    check(im3.size[0] >= 3000 and dpi3 >= 300, f"Figure 3 resolution >= 300 dpi & >= 3000 px wide (actual: {im3.size}, dpi={dpi3:.1f})")
     with zipfile.ZipFile(ms2_p) as z:
         h1 = hashlib.md5(z.read("word/media/image1.png")).hexdigest()
         h2 = hashlib.md5(z.read("word/media/image2.png")).hexdigest()
+        h3 = hashlib.md5(z.read("word/media/image3.png")).hexdigest()
     f1_h = hashlib.md5((BASE_DIR / "figure1_composite_revised.png").read_bytes()).hexdigest()
     f2_h = hashlib.md5((BASE_DIR / "extracted_figure_2.png").read_bytes()).hexdigest()
+    f3_h = hashlib.md5((BASE_DIR / "figure3_external_validation.png").read_bytes()).hexdigest()
     check(h1 == f1_h, f"Embedded Figure 1 matches figure1_composite_revised.png ({h1})")
     check(h2 == f2_h, f"Embedded Figure 2 matches extracted_figure_2.png ({h2})")
+    check(h3 == f3_h, f"Embedded Figure 3 matches figure3_external_validation.png ({h3})")
 
     print("\n" + "=" * 70)
     if failures:

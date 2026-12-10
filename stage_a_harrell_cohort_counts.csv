@@ -1,0 +1,5 @@
+GEO,Harrell_Cohort,N_total,Bone_relapse,Other_site_relapse,Relapse_free_Any0,Any_relapse,ER_positive,ER_negative,ER_missing
+GSE12276,EMC192,192,102,71,19,173,116,73,3
+GSE2034,EMC286,286,69,26,191,95,209,77,0
+GSE2603,MSK82,82,14,10,58,24,46,36,0
+NKI295,NKI295,295,53,31,211,84,225,70,0

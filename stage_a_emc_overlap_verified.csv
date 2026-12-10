@@ -1,0 +1,13 @@
+GSM_12276,EMC_12276,CEL_12276,site_GEO_12276,t_12276_mo,in_Harrell_EMC192,matched_GSM_2034,matched_PID_2034,t_2034_mo,bone_2034,r_gene_z,rank_z_of_286,status
+GSM308403,EMC204_147,JA-081,site of relapse (brain or other): other,11.0,False,GSM36989,81,11.0,1,0.54,1,Confirmed 3-way GSE2034 duplicate (ID + time + rank-1 expr)
+GSM308412,EMC204_156,JA-093,site of relapse (brain or other): other,48.0,False,GSM37020,93,48.0,1,0.5344,1,Confirmed 3-way GSE2034 duplicate (ID + time + rank-1 expr)
+GSM308400,EMC204_144,JA-061,site of relapse (brain or other): other,11.0,False,GSM36937,61,11.0,1,0.4946,1,Confirmed 3-way GSE2034 duplicate (ID + time + rank-1 expr)
+GSM308379,EMC204_123,253,site of relapse (brain or other): other,19.0,False,GSM37037,253,19.0,1,0.4859,1,Confirmed 3-way GSE2034 duplicate (ID + time + rank-1 expr)
+GSM308392,EMC204_136,255,site of relapse (brain or other): brain+other,6.0,False,GSM37040,255,6.0,0,0.4854,1,Confirmed 3-way GSE2034 duplicate (ID + time + rank-1 expr)
+GSM308405,EMC204_149,JA-204,site of relapse (brain or other): other,24.0,False,GSM36926,204,24.0,0,0.4755,1,Confirmed 3-way GSE2034 duplicate (ID + time + rank-1 expr)
+GSM308396,EMC204_140,JA-021,site of relapse (brain or other): other,14.0,False,GSM36858,21,14.0,1,0.4754,1,Confirmed 3-way GSE2034 duplicate (ID + time + rank-1 expr)
+GSM308397,EMC204_141,JA-039,site of relapse (brain or other): brain,43.0,False,GSM36877,39,43.0,0,0.4496,1,Confirmed 3-way GSE2034 duplicate (ID + time + rank-1 expr)
+GSM308411,EMC204_155,JA-055,site of relapse (brain or other): other,11.0,False,GSM36918,55,11.0,1,0.4376,1,Confirmed 3-way GSE2034 duplicate (ID + time + rank-1 expr)
+GSM308402,EMC204_146,JA-071,site of relapse (brain or other): brain+other,12.0,False,GSM36964,71,12.0,1,0.3901,1,Confirmed 3-way GSE2034 duplicate (ID + time + rank-1 expr)
+GSM308395,EMC204_139,JA-018,site of relapse (brain or other): other,34.0,False,GSM36838,18,34.0,1,0.3842,1,Confirmed 3-way GSE2034 duplicate (ID + time + rank-1 expr)
+GSM308390,EMC204_134,705,site of relapse (brain or other): other,61.0,False,GSM36819,best_expr_match:629,131.0,0,0.3018,1,Excluded by Harrell et al. (EMC204->EMC192; non-matching ID)

@@ -1,0 +1,328 @@
+[
+  {
+    "ref": 1,
+    "doi": "10.1038/nrc3055",
+    "year": 2011,
+    "journal": "Nat Rev Cancer",
+    "vol": "11",
+    "issue": "6",
+    "page": "411-425",
+    "authors": [
+      "Weilbaecher KN",
+      "Guise TA",
+      "McCauley LK"
+    ],
+    "title": "Cancer to bone: a fatal attraction"
+  },
+  {
+    "ref": 2,
+    "doi": "10.1016/S0140-6736(15)60908-4",
+    "year": 2015,
+    "journal": "The Lancet",
+    "vol": "386",
+    "issue": "10001",
+    "page": "1353-1361",
+    "authors": [],
+    "title": "Adjuvant bisphosphonate treatment in early breast cancer: meta-analyses of individual patient data from randomised trials"
+  },
+  {
+    "ref": 3,
+    "doi": "10.1016/S0140-6736(05)17947-1",
+    "year": 2005,
+    "journal": "The Lancet",
+    "vol": "365",
+    "issue": "9460",
+    "page": "671-679",
+    "authors": [
+      "Wang Y",
+      "Klijn JG",
+      "Zhang Y",
+      "Sieuwerts AM",
+      "Look MP",
+      "Yang F",
+      "Talantov D",
+      "Timmermans M",
+      "Meijer-van Gelder ME",
+      "Yu J",
+      "Jatkoe T",
+      "Berns EM",
+      "Atkins D",
+      "Foekens JA"
+    ],
+    "title": "Gene-expression profiles to predict distant metastasis of lymph-node-negative primary breast cancer"
+  },
+  {
+    "ref": 4,
+    "doi": "10.3389/fgene.2021.771092",
+    "year": 2021,
+    "journal": "Front. Genet.",
+    "vol": "12",
+    "issue": "",
+    "page": "771092",
+    "authors": [
+      "Albaradei S",
+      "Uludag M",
+      "Thafar MA",
+      "Gojobori T",
+      "Essack M",
+      "Gao X"
+    ],
+    "title": "Predicting Bone Metastasis Using Gene Expression-Based Machine Learning Models"
+  },
+  {
+    "ref": 5,
+    "doi": "10.1371/journal.pcbi.1002240",
+    "year": 2011,
+    "journal": "PLoS Comput Biol",
+    "vol": "7",
+    "issue": "10",
+    "page": "e1002240",
+    "authors": [
+      "Venet D",
+      "Dumont JE",
+      "Detours V"
+    ],
+    "title": "Most Random Gene Expression Signatures Are Significantly Associated with Breast Cancer Outcome"
+  },
+  {
+    "ref": 6,
+    "doi": "10.1093/jnci/95.1.14",
+    "year": 2003,
+    "journal": "JNCI Journal of the National Cancer Institute",
+    "vol": "95",
+    "issue": "1",
+    "page": "14-18",
+    "authors": [
+      "Simon R",
+      "Radmacher MD",
+      "Dobbin K",
+      "McShane LM"
+    ],
+    "title": "Pitfalls in the Use of DNA Microarray Data for Diagnostic and Prognostic Classification"
+  },
+  {
+    "ref": 7,
+    "doi": "10.1186/1471-2105-7-91",
+    "year": 2006,
+    "journal": "BMC Bioinformatics",
+    "vol": "7",
+    "issue": "1",
+    "page": "91",
+    "authors": [
+      "Varma S",
+      "Simon R"
+    ],
+    "title": "Bias in error estimation when using cross-validation for model selection"
+  },
+  {
+    "ref": 8,
+    "doi": "10.1016/j.patter.2023.100804",
+    "year": 2023,
+    "journal": "Patterns",
+    "vol": "4",
+    "issue": "9",
+    "page": "100804",
+    "authors": [
+      "Kapoor S",
+      "Narayanan A"
+    ],
+    "title": "Leakage and the reproducibility crisis in machine-learning-based science"
+  },
+  {
+    "ref": 9,
+    "doi": "10.1073/pnas.0601231103",
+    "year": 2006,
+    "journal": "Proc. Natl. Acad. Sci. U.S.A.",
+    "vol": "103",
+    "issue": "15",
+    "page": "5923-5928",
+    "authors": [
+      "Ein-Dor L",
+      "Zuk O",
+      "Domany E"
+    ],
+    "title": "Thousands of samples are needed to generate a robust gene list for predicting outcome in cancer"
+  },
+  {
+    "ref": 10,
+    "doi": "10.1136/bmj-2023-078378",
+    "year": 2024,
+    "journal": "BMJ",
+    "vol": "385",
+    "issue": "",
+    "page": "e078378",
+    "authors": [
+      "Collins GS",
+      "Moons KGM",
+      "Dhiman P",
+      "Riley RD",
+      "Beam AL",
+      "Van Calster B",
+      "Ghassemi M",
+      "Liu X",
+      "Reitsma JB",
+      "van Smeden M",
+      "Boulesteix A",
+      "Camaradou JC",
+      "Celi LA",
+      "Denaxas S",
+      "Denniston AK",
+      "Glocker B",
+      "Golub RM",
+      "Harvey H",
+      "Heinze G",
+      "Hoffman MM",
+      "Kengne AP",
+      "Lam E",
+      "Lee N",
+      "Loder EW",
+      "Maier-Hein L",
+      "Mateen BA",
+      "McCradden MD",
+      "Oakden-Rayner L",
+      "Ordish J",
+      "Parnell R",
+      "Rose S",
+      "Singh K",
+      "Wynants L",
+      "Logullo P"
+    ],
+    "title": "TRIPOD+AI statement: updated guidance for reporting clinical prediction models that use regression or machine learning methods"
+  },
+  {
+    "ref": 12,
+    "doi": "10.1002/1097-0142(1950)3:1<32::aid-cncr2820030106>3.0.co;2-3",
+    "year": 1950,
+    "journal": "Cancer",
+    "vol": "3",
+    "issue": "1",
+    "page": "32-35",
+    "authors": [
+      "Youden WJ"
+    ],
+    "title": "Index for rating diagnostic tests"
+  },
+  {
+    "ref": 14,
+    "doi": "10.2202/1544-6115.1585",
+    "year": 2010,
+    "journal": "Statistical Applications in Genetics and Molecular Biology",
+    "vol": "9",
+    "issue": "1",
+    "page": "",
+    "authors": [
+      "Phipson B",
+      "Smyth GK"
+    ],
+    "title": "Permutation P-values Should Never Be Zero: Calculating Exact P-values When Permutations Are Randomly Drawn"
+  },
+  {
+    "ref": 15,
+    "doi": "10.1038/s42256-019-0138-9",
+    "year": 2020,
+    "journal": "Nat Mach Intell",
+    "vol": "2",
+    "issue": "1",
+    "page": "56-67",
+    "authors": [
+      "Lundberg SM",
+      "Erion G",
+      "Chen H",
+      "DeGrave A",
+      "Prutkin JM",
+      "Nair B",
+      "Katz R",
+      "Himmelfarb J",
+      "Bansal N",
+      "Lee S"
+    ],
+    "title": "From local explanations to global understanding with explainable AI for trees"
+  },
+  {
+    "ref": 16,
+    "doi": "10.1016/s1535-6108(03)00132-6",
+    "year": 2003,
+    "journal": "Cancer Cell",
+    "vol": "3",
+    "issue": "6",
+    "page": "537-549",
+    "authors": [
+      "Kang Y",
+      "Siegel PM",
+      "Shu W",
+      "Drobnjak M",
+      "Kakonen SM",
+      "Cord\u00f3n-Cardo C",
+      "Guise TA",
+      "Massagu\u00e9 J"
+    ],
+    "title": "A multigenic program mediating breast cancer metastasis to bone"
+  },
+  {
+    "ref": 17,
+    "doi": "10.1073/pnas.0530291100",
+    "year": 2003,
+    "journal": "Proc. Natl. Acad. Sci. U.S.A.",
+    "vol": "100",
+    "issue": "7",
+    "page": "3983-3988",
+    "authors": [
+      "Al-Hajj M",
+      "Wicha MS",
+      "Benito-Hernandez A",
+      "Morrison SJ",
+      "Clarke MF"
+    ],
+    "title": "Prospective identification of tumorigenic breast cancer cells"
+  },
+  {
+    "ref": 18,
+    "doi": "10.1158/0008-5472.CAN-12-3801",
+    "year": 2013,
+    "journal": "Cancer Research",
+    "vol": "73",
+    "issue": "13",
+    "page": "4112-4122",
+    "authors": [
+      "Hiraga T",
+      "Ito S",
+      "Nakamura H"
+    ],
+    "title": "Cancer Stem\u2013like Cell Marker CD44 Promotes Bone Metastases by Enhancing Tumorigenicity, Cell Motility, and Hyaluronan Production"
+  },
+  {
+    "ref": 19,
+    "doi": "10.1007/s10549-011-1619-7",
+    "year": 2012,
+    "journal": "Breast Cancer Res Treat",
+    "vol": "132",
+    "issue": "2",
+    "page": "523-535",
+    "authors": [
+      "Harrell JC",
+      "Prat A",
+      "Parker JS",
+      "Fan C",
+      "He X",
+      "Carey L",
+      "Anders C",
+      "Ewend M",
+      "Perou CM"
+    ],
+    "title": "Genomic analysis identifies unique signatures predictive of brain, lung, and liver relapse"
+  },
+  {
+    "ref": 20,
+    "doi": "10.1186/1471-2407-14-618",
+    "year": 2014,
+    "journal": "BMC Cancer",
+    "vol": "14",
+    "issue": "1",
+    "page": "618",
+    "authors": [
+      "Zhou X",
+      "Liu J"
+    ],
+    "title": "A computational model to predict bone metastasis in breast cancer by integrating the dysregulated pathways"
+  }
+]

@@ -1,0 +1,12 @@
+PID_2034,GSM_2034,ER_2034,relapse_2034,bone_2034,t_2034_mo,GSM_12276,EMC_12276,CEL_12276,site_12276,t_12276_mo,t_exact_match,r_z,rank_z_of_286,r_raw,rank_raw_of_286
+81,GSM36989,ER+,1,1,11,GSM308403,EMC204_147,JA-081,site of relapse (brain or other): other,11.0,True,0.54,1,0.8997,1
+93,GSM37020,ER-,1,1,48,GSM308412,EMC204_156,JA-093,site of relapse (brain or other): other,48.0,True,0.5344,1,0.8904,1
+61,GSM36937,ER-,1,1,11,GSM308400,EMC204_144,JA-061,site of relapse (brain or other): other,11.0,True,0.4946,1,0.8623,2
+253,GSM37037,ER+,1,1,19,GSM308379,EMC204_123,253,site of relapse (brain or other): other,19.0,True,0.4859,1,0.8937,1
+255,GSM37040,ER-,1,0,6,GSM308392,EMC204_136,255,site of relapse (brain or other): brain+other,6.0,True,0.4854,1,0.8762,1
+204,GSM36926,ER-,1,0,24,GSM308405,EMC204_149,JA-204,site of relapse (brain or other): other,24.0,True,0.4755,1,0.8991,1
+21,GSM36858,ER+,1,1,14,GSM308396,EMC204_140,JA-021,site of relapse (brain or other): other,14.0,True,0.4754,1,0.8621,3
+39,GSM36877,ER+,1,0,43,GSM308397,EMC204_141,JA-039,site of relapse (brain or other): brain,43.0,True,0.4496,1,0.9008,1
+55,GSM36918,ER-,1,1,11,GSM308411,EMC204_155,JA-055,site of relapse (brain or other): other,11.0,True,0.4376,1,0.8562,9
+71,GSM36964,ER-,1,1,12,GSM308402,EMC204_146,JA-071,site of relapse (brain or other): brain+other,12.0,True,0.3901,1,0.8699,3
+18,GSM36838,ER+,1,1,34,GSM308395,EMC204_139,JA-018,site of relapse (brain or other): other,34.0,True,0.3842,1,0.8239,147

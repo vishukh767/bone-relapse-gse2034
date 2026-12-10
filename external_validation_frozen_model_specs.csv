@@ -1,0 +1,9 @@
+train_cohort,model,best_params,inner_cv_auc,fit_sec
+GSE2034_Primary_N248,LogReg,"{'clf__C': 1.0, 'sel__k': 200}",0.7099,3.8
+GSE2034_Primary_N248,RF,"{'clf__max_depth': None, 'sel__k': 200}",0.7295,4.34
+GSE2034_Primary_N248,SVM,"{'clf__C': 1.0, 'sel__k': 200}",0.737,2.57
+GSE2034_Primary_N248,InFoldSingle,k=1 (209835_x_at / CD44),,0.0
+GSE2034_ERpos_N186,LogReg,"{'clf__C': 0.1, 'sel__k': 50}",0.6372,2.61
+GSE2034_ERpos_N186,RF,"{'clf__max_depth': 5, 'sel__k': 50}",0.7032,3.82
+GSE2034_ERpos_N186,SVM,"{'clf__C': 0.1, 'sel__k': 50}",0.6668,1.79
+GSE2034_ERpos_N186,InFoldSingle,k=1 (209835_x_at / CD44),,0.0

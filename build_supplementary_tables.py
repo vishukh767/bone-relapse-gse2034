@@ -2,17 +2,19 @@
 """
 build_supplementary_tables.py
 
-Generates the complete Supplementary_Tables.docx (Tables S1 through S8) for
-JKSUS submission directly from verified CSV outputs in the repository
-(zero hardcoded performance statistics):
+Generates the complete Supplementary_Tables.docx (Tables S1 through S10) for
+Computers in Biology and Medicine (Elsevier) directly from verified CSV outputs
+in the repository (zero hardcoded performance statistics):
 - Table S1: oof_fold_metrics_all_models.csv (incl. RBF-SVM)
 - Table S2: oof_fold_metrics_all_models.csv (In-fold single-probe selections)
-- Table S3: nadeau_bengio_all_comparisons.csv (All 8 corrected resampled t-tests)
+- Table S3: nadeau_bengio_all_comparisons.csv & nadeau_bengio_er_positive.csv
 - Table S4: importance_stability_RF.csv (Top-20 RF permutation rankings)
 - Table S5a & S5b: full_cohort_youden_summary.csv (N=248) & er_positive_subgroup_and_thresholds.csv (N=186)
 - Table S6: Computed directly from importance_stability_RF.csv (Jaccard stability)
 - Table S7: leakage_and_noise_benchmark.csv (Real/noise leakage vs. in-fold)
 - Table S8: Complete 27-item TRIPOD+AI checklist (Collins et al., BMJ 2024;385:e078378)
+- Table S9a–c: Stage A Harrell 855-tumor audit, EMC overlap reconciliation, & GSE2603 cross-check
+- Table S10a–b: Full Stage B external validation matrix (Primary, Secondary, Harrell sensitivity, & ER+)
 """
 
 from pathlib import Path
@@ -380,18 +382,18 @@ def create_supplementary_tables(output_path=None):
         ["Methods", "13", "Specify class-imbalance handling (inverse class weighting inside training folds).", "Section 2.2"],
         ["Methods", "14", "Describe algorithmic subgroup / fairness checks (ER+ subgroup evaluation).", "Sections 2.1 & 3.3"],
         ["Methods", "15", "Specify probability threshold calibration (fixed 0.5 vs. in-fold Youden J tuning).", "Sections 2.2 & 3.1"],
-        ["Methods", "16", "Compare development and external validation target data (GSE12276 audit).", "Sections 2.4 & 3.4"],
+        ["Methods", "16", "Compare development and external validation target data (Harrell GSE12276 & GSE2603).", "Sections 2.5 & 3.5; Table S9"],
         ["Methods", "17", "Provide ethics approval and consent waiver statement for de-identified GEO data.", "Title page; Section 2.1"],
-        ["Open science", "18", "Disclose funding (18a), conflicts (18b), protocol (18c), registration (18d: N/A), data (18e), and code (18f).", "Title page; Sec 2.4; Back matter"],
+        ["Open science", "18", "Disclose funding (18a), conflicts (18b), protocol (18c), registration (18d: N/A), data (18e), and code (18f).", "Title page; Sec 2.4; Declarations"],
         ["Open science", "19", "Patient and public involvement statement (none; retrospective analysis of public GEO series).", "Title page"],
-        ["Results", "20", "Report participant counts and follow-up ranges across outcomes and subgroups.", "Sections 2.1 & 3.3"],
-        ["Results", "21", "Report baseline and univariable comparator performance across identical folds.", "Section 3.2; Table 2"],
+        ["Results", "20", "Report participant counts and follow-up ranges across outcomes, subgroups, and validation cohorts.", "Sections 2.1, 2.5, 3.3, 3.5"],
+        ["Results", "21", "Report baseline and univariable comparator performance across identical folds and external cohorts.", "Sections 3.2, 3.5; Tables 2–3"],
         ["Results", "22", "Report hyperparameter spaces and selected feature stability (Jaccard similarity, TreeSHAP).", "Sections 2.2, 3.4; Fig 2; Table S4"],
-        ["Results", "23", "Report discrimination and threshold metrics (AUC, balanced accuracy, sens, spec, F1 with SD).", "Sections 3.1–3.3; Tables 1–2, S1–S5"],
+        ["Results", "23", "Report discrimination, 95% CIs (DeLong/bootstrap), and threshold metrics with SD.", "Sections 3.1–3.5; Tables 1–3, S1–S5, S10"],
         ["Results", "24", "Describe model updating or recalibration (in-fold Youden threshold recalibration evaluated).", "Sections 3.1, 3.3; Table S5a–b"],
-        ["Discussion", "25", "Interpret results against prior studies, biological mechanisms, and baseline comparisons.", "Section 4"],
-        ["Discussion", "26", "State study limitations (single cohort, GSE12276 label incompatibility, seed-42 null budget).", "Section 4"],
-        ["Discussion", "27", "State clinical usability boundaries and requirements for future skeletal-relapse validation.", "Sections 4 & 5"],
+        ["Discussion", "25", "Interpret results against prior studies, biological mechanisms, baseline comparisons, and external failure modes.", "Section 4"],
+        ["Discussion", "26", "State study limitations (local-only EMC192 controls, n=14 MSK82 events, seed-42 null budget).", "Section 4"],
+        ["Discussion", "27", "State clinical usability boundaries and requirements for future multi-center validation.", "Sections 4 & 5"],
     ]
     render_apa_table(doc, s8_headers, s8_rows, font_size=8.5, col_left_until=4, pad_v=40, pad_h=55)
     add_supp_note(
@@ -399,13 +401,111 @@ def create_supplementary_tables(output_path=None):
         "Note: Mapped to all 27 main items of the TRIPOD+AI reporting guideline. No study registration applies to this retrospective methodological audit."
     )
 
-    doc.core_properties.author = ""
+    # -------------------------------------------------------------------------
+    # Table S9a-c: Stage A External Cohort Counts, EMC Overlap, & GSE2603 Cross-Check
+    # -------------------------------------------------------------------------
+    doc.add_page_break()
+    df_s9a = pd.read_csv(BASE_DIR / "stage_a_harrell_cohort_counts.csv")
+    add_supp_title(
+        doc,
+        "Supplementary Table S9a. ",
+        "Harrell et al. (2012) Supplemental Table 3 per-cohort relapse and estrogen-receptor counts (N = 855 tumors)."
+    )
+    s9a_headers = ["GEO Accession", "Cohort ID", "Total N", "Bone Relapse", "Other-Site Relapse", "Distant Relapse-Free (Any=0)", "ER+", "ER-", "ER Missing"]
+    s9a_rows = [
+        [r["GEO"], r["Harrell_Cohort"], int(r["N_total"]), int(r["Bone_relapse"]), int(r["Other_site_relapse"]),
+         int(r["Relapse_free_Any0"]), int(r["ER_positive"]), int(r["ER_negative"]), int(r["ER_missing"])]
+        for _, r in df_s9a.iterrows()
+    ]
+    render_apa_table(doc, s9a_headers, s9a_rows, font_size=8.5, col_left_until=2, pad_v=40, pad_h=50)
+    add_supp_note(
+        doc,
+        "Note: Source: stage_a_harrell_cohort_counts.csv. All 19 distant relapse-free (Any relapse = 0) patients in GSE12276 (EMC192) correspond to local-only recurrences in GEO metadata. NKI295 (Agilent platform) was omitted to preserve single-platform Affymetrix probe identity across 22,277 shared U133A/U133 Plus 2.0 probes."
+    )
+
+    df_s9b = pd.read_csv(BASE_DIR / "stage_a_emc_overlap_verified.csv")
+    add_supp_title(
+        doc,
+        "Supplementary Table S9b. ",
+        "Reconciliation of the 12 GEO GSE12276 samples excluded by Harrell et al. (EMC204 -> EMC192), showing zero residual overlap with GSE2034."
+    )
+    s9b_headers = ["GSE12276 GSM", "CEL ID", "Time (mo)", "In EMC192?", "Matched GSE2034 GSM", "Matched PID", "Time (mo)", "Gene-z Corr (Rank)"]
+    s9b_rows = [
+        [r["GSM_12276"], r["CEL_12276"], f"{r['t_12276_mo']:.0f}", str(bool(r["in_Harrell_EMC192"])),
+         r["matched_GSM_2034"], str(r["matched_PID_2034"]), f"{r['t_2034_mo']:.0f}",
+         f"{r['r_gene_z']:.4f} (#{int(r['rank_z_of_286'])})"]
+        for _, r in df_s9b.iterrows()
+    ]
+    render_apa_table(doc, s9b_headers, s9b_rows, font_size=8.0, col_left_until=2, pad_v=35, pad_h=45)
+    add_supp_note(
+        doc,
+        "Note: Source: stage_a_emc_overlap_verified.csv. All 11 normalized CEL ID matches ('JA-' prefix stripped) showed 100% identical relapse-free/event time in months and ranked #1 out of 286 GSE2034 tumors by cross-platform expression z-score Pearson correlation across 22,277 shared probes. All 11 confirmed duplicates (plus GSM308390) were already absent from Harrell EMC192."
+    )
+
+    df_s9c = pd.read_csv(BASE_DIR / "stage_a_gse2603_crosscheck.csv")
+    dis26 = df_s9c[~(df_s9c["bone_agree"] & df_s9c["any_relapse_agree"] & df_s9c["er_agree"])]
+    add_supp_title(
+        doc,
+        "Supplementary Table S9c. ",
+        "GSE2603 (82 MSKCC primary tumors) label audit between NCBI GEO series matrix and Harrell et al. (2012)."
+    )
+    s9c_headers = ["Sample GSM", "Patient Name", "GEO met event", "GEO bm event", "GEO lm event", "Harrell Any relapse", "Harrell Bone relapse", "GEO MFS (yr) / Harrell MFS (mo)"]
+    s9c_rows = [
+        [r["GSM"], r["name"], int(r["geo_met"]), int(r["geo_bm"]), int(r["geo_lm"]),
+         int(r["Any relapse"]), int(r["Bone relapse"]), f"{r['mfs (yr)']} yr / {r['MFS']} mo"]
+        for _, r in dis26.iterrows()
+    ]
+    render_apa_table(doc, s9c_headers, s9c_rows, font_size=8.5, col_left_until=2, pad_v=40, pad_h=50)
+    add_supp_note(
+        doc,
+        "Note: Source: stage_a_gse2603_crosscheck.csv. Bone relapse (14 positive, 68 negative) and ER status (46 ER+, 36 ER-) matched 82/82 (100%). Three non-bone/non-lung distant-metastasis cases differed only on overall relapse status (GEO met event = 1 vs. Harrell Any relapse = 0), yielding N = 69 (14 vs. 55) under strict GEO relapse-free controls and N = 72 (14 vs. 58) under Harrell Any = 0 controls."
+    )
+
+    # -------------------------------------------------------------------------
+    # Table S10a-b: Full External Validation Matrix (Primary, Secondary, Harrell Sensitivity, & ER+)
+    # -------------------------------------------------------------------------
+    doc.add_page_break()
+    df_ext = pd.read_csv(BASE_DIR / "external_validation_results.csv")
+    df_ext_a = df_ext[df_ext["subgroup"] == "All"].copy()
+    add_supp_title(
+        doc,
+        "Supplementary Table S10a. ",
+        "External validation discrimination metrics across whole-cohort contrasts on GSE12276 (EMC192) and GSE2603 (MSK82)."
+    )
+    s10_headers = ["Evaluation Slice (Cohort & Endpoint)", "Bone / Ctrl", "Model (Trained on GSE2034)", "ROC-AUC (95% DeLong CI)", "95% Bootstrap CI (2,000)"]
+    s10a_rows = [
+        [r["eval_label"], f"{int(r['n_bone'])} / {int(r['n_control'])}", r["model_label"], r["auc_ci_str"], r["boot_ci_str"].split(" ", 1)[1]]
+        for _, r in df_ext_a.iterrows()
+    ]
+    render_apa_table(doc, s10_headers, s10a_rows, font_size=8.0, col_left_until=3, pad_v=35, pad_h=45)
+    add_supp_note(
+        doc,
+        "Note: Source: external_validation_results.csv. All full-cohort models were fit once on GSE2034 (N = 248; 22,277 shared probes), frozen, and evaluated once externally after within-cohort probe z-scoring."
+    )
+
+    df_ext_b = df_ext[df_ext["subgroup"] == "ER+"].copy()
+    add_supp_title(
+        doc,
+        "Supplementary Table S10b. ",
+        "External validation within ER-positive patient subsets of GSE12276 and GSE2603 (both ER+-retrained and full-cohort frozen pipelines)."
+    )
+    s10b_rows = [
+        [r["eval_label"], f"{int(r['n_bone'])} / {int(r['n_control'])}", r["model_label"], r["auc_ci_str"], r["boot_ci_str"].split(" ", 1)[1]]
+        for _, r in df_ext_b.iterrows()
+    ]
+    render_apa_table(doc, s10_headers, s10b_rows, font_size=8.0, col_left_until=3, pad_v=35, pad_h=45)
+    add_supp_note(
+        doc,
+        "Note: Source: external_validation_results.csv. Evaluates both ER+-retrained frozen GSE2034 models (N = 186) scored on within-ER+ z-scored subsets and full-cohort frozen GSE2034 models (N = 248) scored on ER+ patients."
+    )
+
+    doc.core_properties.author = "Vishwas Khandelwal, Parneeta Chaudhary"
     doc.core_properties.last_modified_by = ""
     doc.core_properties.comments = ""
-    doc.core_properties.title = ""
+    doc.core_properties.title = "Supplementary Material"
 
     doc.save(output_path)
-    print(f"Successfully built complete Supplementary_Tables.docx (Tables S1-S8): {output_path}")
+    print(f"Successfully built complete Supplementary_Tables.docx (Tables S1-S10): {output_path}")
 
 
 if __name__ == "__main__":

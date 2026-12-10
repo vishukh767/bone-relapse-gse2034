@@ -1,63 +1,28 @@
-# Feasibility Audit Report: GEO GSE12276 for External Validation of Bone Metastasis Classifiers
+# External Validation Feasibility & Label Audit Report: GEO GSE12276 and GSE2603
 
-**Date of Audit**: October 2026  
-**Audited Dataset**: GEO [GSE12276](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE12276)  
-**Associated Publication**: Bos PD, Zhang XH, Nadal C, et al. *Genes that mediate breast cancer metastasis to the brain.* Nature. 2009;459(7249):1005–1009. (PMID: [19421193](https://pubmed.ncbi.nlm.nih.gov/19421193/))  
-**Target Benchmark Platform**: GEO GSE2034 (Wang et al., Affymetrix HG-U133A / GPL96)  
-**Feasibility Verdict**: **INCOMPATIBLE (Lacks Ground-Truth Bone Relapse Labels)**  
-
----
-
-## 1. Executive Summary & Verdict
-
-An audit of the NCBI GEO series matrix and sample-level clinical metadata for **GSE12276** confirms that this dataset cannot serve as an external validation cohort for bone relapse prediction models:
-
-- **Clinical Phenotype Mismatch**: GSE12276 was curated specifically to investigate **brain metastasis** rather than skeletal recurrence.
-- **Zero Isolated Bone Relapse Events**: The GEO sample characteristics do not record bone metastasis-free survival, bone recurrence event indicators, or bone relapse dates. All non-brain distant metastases (bone, lung, liver, pleura) are pooled into a single undifferentiated category (`"other"`, $n = 169$).
-- **Validation Impossibility**: Because ground-truth binary bone relapse labels are absent ($0 / 204$ verified bone events), out-of-sample ROC-AUC, sensitivity, and specificity cannot be computed on GSE12276.
+**Audited Discovery Cohort**: GEO [GSE2034](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE2034) (Wang et al., *Lancet* 2005; GPL96, $N = 286$)  
+**External Validation Cohorts**: GEO [GSE12276](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE12276) (Bos et al., *Nature* 2009; GPL570) and GEO [GSE2603](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE2603) (Minn et al., *Nature* 2005; GPL96)  
+**Curated Relapse Annotation Source**: Harrell et al., *Breast Cancer Res Treat* 2012;132(2):523–535 ([DOI: 10.1007/s10549-011-1619-7](https://doi.org/10.1007/s10549-011-1619-7), `Supplemental Table 3`)  
+**Feasibility Verdict**: **FEASIBLE via Harrell et al. (2012) Organ-Specific Relapse Annotations (with Control-Group & Overlap Auditing)**  
 
 ---
 
-## 2. Cohort Demographics & Platform Specifications
+## 1. Executive Summary
 
-| Parameter | Specification | Details |
-| :--- | :--- | :--- |
-| **Series Accession** | `GSE12276` | Public since June 13, 2009 (updated July 25, 2022) |
-| **Total Sample Count** | $N = 204$ | GSM308256 through GSM308460 |
-| **Microarray Platform** | `GPL570` | Affymetrix Human Genome U133 Plus 2.0 Array ($54,675$ probe sets) |
-| **Tissue Specimen** | Primary Tumor | $204 / 204$ (100%) annotated as *"Snap frozen primary breast tumor"* |
-| **Originating Institution** | Erasmus Medical Centre (Rotterdam, Netherlands) | Contact: Marcel Smid / John Foekens |
-
----
-
-## 3. Detailed Audit of Clinical Characteristics
-
-NCBI GEO metadata provides two sample characteristics rows for each of the 204 primary tumor specimens:
-
-### 3.1 Relapse Site Annotation (`!Sample_characteristics_ch1` Row 1)
-- **`other`**: $169$ patients (82.8%) — pools all non-brain distant recurrences (bone, lung, liver, pleura) without anatomical differentiation.
-- **`local`**: $19$ patients (9.3%) — local recurrence (`"site of relapse (brain or other): local"`, $n=10$; `"Site of relapse: local"`, $n=9$).
-- **`brain + other`**: $8$ patients (3.9%) — intracranial relapse with concomitant extracranial metastases.
-- **`brain`**: $8$ patients (3.9%) — isolated intracranial recurrence.
-
-### 3.2 Time-to-Event & Systemic Therapy Data (`!Sample_characteristics_ch1` Row 2)
-- Reports overall `"survival time (months)"` ranging from $3$ to $139$ months without site-specific recurrence intervals or censoring indicators.
-- Adjuvant chemotherapy, endocrine/tamoxifen therapy, HER2 status, and lymph node status are not reported ($0/204$).
+- **NCBI GEO metadata alone lacks bone relapse labels for GSE12276:** In the raw GEO series matrix (`N = 204`), non-brain metastases are pooled into `"other"` (`n = 169`), alongside `"local"` (`n = 19`), `"brain + other"` (`n = 8`), and `"brain"` (`n = 8`).
+- **Harrell et al. (2012) Supplemental Table 3 supplies organ-specific labels across 855 tumors:** Mapping GEO `GSM` accessions yields curated binary bone relapse and overall relapse labels for **GSE12276** (`EMC192`, $N = 192$: `102` bone, `71` other-site distant, `19` distant relapse-free [`Any relapse = 0`]; ER status: `116` ER+, `73` ER−, `3` missing) and **GSE2603** (`MSK82`, $N = 82$ primary tumors: `14` bone, `46` ER+, `36` ER−).
+- **Erasmus MC Duplicate Audit (`check_emc_overlap.py`):** Three-way audit across normalized CEL IDs (`JA-XXX` prefix stripped), exact survival month, and rank-1 cross-platform expression correlation (`22,277` shared probes) identified **11 overlapping patients** between `GSE2034` and the `204` GEO `GSE12276` arrays (`r_z = 0.384–0.540`). Harrell et al. had already excluded all **11** overlapping samples plus `GSM308390` (`705.CEL`, 61 months) when forming `EMC192`, leaving **0 residual patient overlap** with `GSE2034`.
+- **GSE12276 Control-Group Caveat:** All `19` patients with `Any relapse = 0` in Harrell's `EMC192` cohort carry a `local` recurrence label in the raw GEO metadata rather than being completely disease-free. Both the **Primary** contrast (`102` bone vs. `19` local-only distant-relapse-free, $N = 121$) and the **Secondary** contrast (`102` bone vs. `90` all non-bone, $N = 192$) were evaluated.
+- **GSE2603 Label Audit (82 Primary Tumors):** After excluding 22 MDA-MB-231 cell lines and 17 unannotated tumors (`--`), `Bone relapse` (`14` positive, `68` negative) and `ER status` (`46` ER+, `36` ER−) matched **82/82 (100%)** between GEO (`bm event`) and Harrell et al. Three non-bone/non-lung cases (`GSM50062`, `GSM50100`, `GSM50102`) differed on overall relapse status (`GEO met event = 1` vs. `Harrell Any relapse = 0`), so both strict GEO relapse-free controls (`14` vs. `55`, $N = 69$) and Harrell `Any = 0` controls (`14` vs. `58`, $N = 72$) were evaluated.
+- **NKI295 Platform Decision:** `NKI295` ($N = 295$, `53` bone) uses a two-color Agilent array and was omitted to maintain exact single-platform Affymetrix probe-level correspondence (`22,277/22,283` shared probes between `GPL96` and `GPL570`, zero missing values).
 
 ---
 
-## 4. Probe Identity & Feature Compatibility (GPL96 vs. GPL570)
+## 2. Harrell et al. (2012) Cohort Breakdown (`stage_a_harrell_cohort_counts.csv`)
 
-| Platform Feature | GPL96 (GSE2034) | GPL570 (GSE12276) | Overlap / Concordance |
-| :--- | :---: | :---: | :---: |
-| **Total Probes** | $22,283$ | $54,675$ | $22,277$ (99.97% of GPL96) |
-| **Missing Probes** | — | — | $6$ Affymetrix internal rRNA control probes (0.03%) |
-| **CD44 Canonical Probes** | $8 / 8$ present | $8 / 8$ present | 100% mapped (`204489_s_at`, `204490_s_at`, `209835_x_at`, `210916_s_at`, `212014_x_at`, `212063_at`, `216056_at`, `217523_at`) |
-
----
-
-## 5. Recommended Alternative Cohorts for External Validation
-
-To perform external validation of breast cancer bone metastasis classifiers, primary tumor cohorts with explicit site-specific skeletal recurrence follow-up are required:
-1. **GSE2603 (Minn et al., *Nature* 2005)**: Primary breast tumors from MSKCC profiled on Affymetrix HG-U133A (`GPL96`), whose GEO series matrix (`!Sample_characteristics_ch1`) explicitly records bone metastasis events (`bm event`: 14 positive, 68 negative across 82 annotated primary tumors) and bone metastasis-free survival (`bmfs (yr)`).
-2. **Larger independent primary tumor cohorts with site-specific relapse annotation**: Because `GSE2603` contains only 14 bone metastasis events, adequately powered external validation requires larger multi-center primary tumor cohorts with explicit anatomical site-of-relapse follow-up.
+| GEO Accession | Cohort ID | Total $N$ | Bone Relapse | Other-Site Relapse | Distant Relapse-Free (`Any = 0`) | ER+ / ER− / NA |
+|---|---|---:|---:|---:|---:|---|
+| `GSE2034` | `EMC286` | 286 | 69 | 26 | 191 | 209 / 77 / 0 |
+| `GSE12276` | `EMC192` | 192 | 102 | 71 | 19 | 116 / 73 / 3 |
+| `GSE2603` | `MSK82` | 82 | 14 | 10 | 58 | 46 / 36 / 0 |
+| `NKI295` | `NKI295` | 295 | 53 | 31 | 211 | 225 / 70 / 0 |
