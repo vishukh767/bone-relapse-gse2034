@@ -18,7 +18,7 @@ Every number, figure panel, and table cell in `Information_leakage_selection_bia
 * **Figure 1D (Cross-Seed Feature Stability):** Computed directly from `importance_stability_RF.csv` (`J = 0.081`, `0.081`, `0.176`; Mean `J = 0.113`).
 * **Figure 2 (TreeSHAP Beeswarm, 350 dpi):** Rendered by `shap_analysis.py` from `shap_top20.csv` on seed 42 (`2595 × 2275` px).
 * **Figure 3 (External Validation Forest Plot, 350 dpi):** Rendered by `generate_figure3_external_validation.py` directly from `external_validation_results.csv` and `table2_baselines_summary.csv` (`4725 × 2135` px).
-* **Graphical Abstract (`graphical_abstract.png`, 300 dpi):** Rendered by `generate_graphical_abstract.py` directly from saved discovery, leakage, stability, ER+ subgroup, and external validation CSVs (`3255 × 1302` px landscape).
+* **Graphical Abstract (`graphical_abstract.png`, 310 dpi):** Rendered by `generate_graphical_abstract.py` directly from saved discovery, leakage, stability, ER+ subgroup, and external validation CSVs (`3255 × 1302` px landscape).
 
 ---
 
@@ -49,13 +49,13 @@ Every number, figure panel, and table cell in `Information_leakage_selection_bia
 
 ### Table 3: External Validation (`external_validation_results.csv` & `external_validation_predictions.csv`)
 
-| Model / Baseline | GSE12276 Primary (`102 vs 19`) | GSE12276 Secondary (`102 vs 90`) | GSE2603 Primary (`14 vs 55`) | GSE2603 Secondary (`14 vs 68`) |
+| Model / Baseline | GSE12276 Primary (`102 vs 19`) | GSE12276 Secondary (`102 vs 90`) | GSE2603 Primary (`14 vs 53`) | GSE2603 Secondary (`14 vs 65`) |
 |---|---|---|---|---|
-| **CD44 mean z-score (no training)** | 0.686 (0.542–0.829) | 0.594 (0.513–0.675) | 0.406 (0.237–0.576) | 0.447 (0.278–0.616) |
-| **Single-probe baseline [CD44 (209835_x_at)]** | 0.698 (0.554–0.842) | 0.606 (0.526–0.686) | 0.370 (0.205–0.535) | 0.404 (0.241–0.568) |
-| **Random Forest (200 probes, frozen)** | 0.701 (0.586–0.817) | 0.614 (0.535–0.694) | 0.532 (0.379–0.686) | 0.517 (0.364–0.669) |
-| **Elastic-Net logistic regression (200 probes, frozen)** | 0.591 (0.449–0.733) | 0.563 (0.481–0.644) | 0.540 (0.382–0.699) | 0.518 (0.362–0.674) |
-| **RBF-SVM (200 probes, frozen)** | 0.669 (0.545–0.793) | 0.607 (0.527–0.686) | 0.564 (0.412–0.715) | 0.557 (0.406–0.708) |
+| **CD44 mean z-score (no training)** | 0.686 (0.542–0.829) | 0.594 (0.513–0.675) | 0.394 (0.225–0.562) | 0.432 (0.263–0.601) |
+| **Single-probe baseline [CD44 (209835_x_at)]** | 0.698 (0.554–0.842) | 0.606 (0.526–0.686) | 0.352 (0.186–0.517) | 0.382 (0.216–0.548) |
+| **Random Forest (200 probes, frozen)** | 0.701 (0.586–0.817) | 0.614 (0.535–0.694) | 0.511 (0.351–0.670) | 0.500 (0.342–0.658) |
+| **Elastic-Net logistic regression (200 probes, frozen)** | 0.591 (0.449–0.733) | 0.563 (0.481–0.644) | 0.527 (0.366–0.688) | 0.512 (0.353–0.671) |
+| **RBF-SVM (200 probes, frozen)** | 0.669 (0.545–0.793) | 0.607 (0.527–0.686) | 0.546 (0.390–0.701) | 0.541 (0.386–0.695) |
 
 ---
 
@@ -72,6 +72,6 @@ Every number, figure panel, and table cell in `Information_leakage_selection_bia
 | **Table S6** (Cross-seed Jaccard stability) | `importance_stability_RF.csv` | Shared: `3/20`, `3/20`, `6/20`; Mean `J = 0.113` |
 | **Table S7** (Real leakage & 10-draw noise) | `leakage_and_noise_benchmark.csv` | In-fold noise (10 draws): `0.518 ± 0.096` / `0.500 ± 0.097` / `0.518 ± 0.091`; Global noise k=50: `0.970 ± 0.015` / `0.947 ± 0.031` / `0.988 ± 0.009` |
 | **Table S8** (27-item TRIPOD+AI checklist) | `Supplementary_Tables.docx` | Complete 27-item reporting checklist (Collins et al., BMJ 2024;385:e078378) |
-| **Table S9a–c** (Harrell 855-tumor audit, EMC overlap, GSE2603 check) | `stage_a_harrell_cohort_counts.csv`, `stage_a_emc_overlap_verified.csv`, `stage_a_gse2603_crosscheck.csv` | 0 overlap in `EMC192` (`11` duplicates removed); `82/82` `bm event` & `ER` match in `MSK82` (`3` `Any relapse` diffs) |
-| **Table S10a–b** (Full external validation matrix + ER+) | `external_validation_results.csv` & `external_validation_frozen_model_specs.csv` | All 11 external slices (`DeLong` & `bootstrap` 95% CIs across Primary, Secondary, Harrell `Any=0`, and ER+) |
+| **Table S9a–d** (Harrell 855-tumor audit, EMC overlap, GSE2603 check & duplicate audit) | `stage_a_harrell_cohort_counts.csv`, `stage_a_emc_overlap_verified.csv`, `stage_a_gse2603_crosscheck.csv`, `stage_a_gse2603_duplicate_audit.csv` | 0 overlap in `EMC192` (`11` duplicates removed); `82/82` `bm event` & `ER` match in `MSK82` (`3` `Any relapse` diffs); `82 -> 79` clinical pair deduplication |
+| **Table S10a–b** (Full external validation matrix + ER+) | `external_validation_results.csv` & `external_validation_frozen_model_specs.csv` | All 13 external slices (`DeLong` & `bootstrap` 95% CIs across Primary, Secondary, Harrell `Any=0`, `MSK79 alt-keep`, `MSK82`, and ER+) |
 | **Secondary $N=286$ sensitivity** | `results_table_secondary.csv` | RF `0.678 ± 0.070`, Elastic-Net `0.655 ± 0.064`, RBF-SVM `0.653 ± 0.076` |

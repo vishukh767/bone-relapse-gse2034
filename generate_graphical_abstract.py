@@ -36,7 +36,7 @@ def main():
 
     ext_12p = ext[ext["eval_label"] == "GSE12276 (EMC192) Primary [local-only controls]"].set_index("model_key")
     ext_12s = ext[ext["eval_label"] == "GSE12276 (EMC192) Secondary [bone vs all non-bone]"].set_index("model_key")
-    ext_26p = ext[ext["eval_label"] == "GSE2603 (MSK82) Primary [GEO relapse-free]"].set_index("model_key")
+    ext_26p = ext[ext["eval_label"] == "GSE2603 (MSK79 deduplicated) Primary [GEO relapse-free]"].set_index("model_key")
 
     plt.rcParams.update({
         "font.family": "DejaVu Sans",
@@ -159,9 +159,9 @@ def main():
     # ------------------------------------------------------------------
     ax = axes[2]
     ext_items = [
-        ("GSE2603 CD44 (14v55)", ext_26p.loc["CD44_mean"], "#922B21"),
-        ("GSE2603 RF (14v55)", ext_26p.loc["RF"], "#A93226"),
-        ("GSE2603 SVM (14v55)", ext_26p.loc["SVM"], "#C0392B"),
+        ("GSE2603 CD44 (14v53)", ext_26p.loc["CD44_mean"], "#922B21"),
+        ("GSE2603 RF (14v53)", ext_26p.loc["RF"], "#A93226"),
+        ("GSE2603 SVM (14v53)", ext_26p.loc["SVM"], "#C0392B"),
         ("GSE12276 All-Ctrl CD44", ext_12s.loc["CD44_mean"], "#D68910"),
         ("GSE12276 All-Ctrl RF", ext_12s.loc["RF"], "#B7950B"),
         ("GSE12276 Prim. CD44", ext_12p.loc["CD44_mean"], "#0E6655"),
@@ -170,7 +170,6 @@ def main():
     ]
     y_c = np.arange(len(ext_items))
     ax.axvline(0.50, color="#666666", linestyle="--", linewidth=0.9, label="Chance (0.50)")
-    ax.axvline(0.61, color="#5B2C6F", linestyle=":", linewidth=1.1, label="Zhou & Liu (0.61)")
     ax.axhline(2.5, color="#DDDDDD", linewidth=0.8)
     ax.axhline(4.5, color="#DDDDDD", linewidth=0.8)
 
@@ -195,14 +194,14 @@ def main():
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
     ax.legend(
-        loc="upper center", bbox_to_anchor=(0.50, 1.01), ncol=2,
-        fontsize=6.5, frameon=True, facecolor="white", framealpha=0.95, edgecolor="#CCCCCC",
-        handlelength=1.4, columnspacing=0.8
+        loc="upper center", bbox_to_anchor=(0.50, 1.01), ncol=1,
+        fontsize=6.6, frameon=True, facecolor="white", framealpha=0.95, edgecolor="#CCCCCC",
+        handlelength=1.4
     )
     ax.text(
-        0.48, -0.22,
-        "EMC192 replicates | MSKCC GSE2603 at chance",
-        transform=ax.transAxes, ha="center", va="top", fontsize=7.2,
+        0.44, -0.22,
+        "Partial EMC192 replication | Chance in MSKCC",
+        transform=ax.transAxes, ha="center", va="top", fontsize=6.9,
         color="#2C3E50", style="italic"
     )
 

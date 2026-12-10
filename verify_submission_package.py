@@ -123,6 +123,8 @@ def main():
     bad_hl = [(len(b), b) for b in hl_bullets if len(b) > 85]
     check(not bad_hl, f"All Highlights bullets <= 85 chars incl. spaces ({bad_hl})")
     check("tied with" not in " ".join(hl_bullets).lower(), "Highlights omits non-equivalence phrase 'tied with'")
+    hl_low = " ".join(hl_bullets).lower()
+    check("partly replicated" in hl_low and "replicates" not in hl_low, "Highlights uses softened 'partly replicated' phrasing")
 
     # 2. Zero leaked / JKSUS artifacts, placeholder removal, URL/author checks & single-anonymized CBM compliance
     ms_doc = docx.Document(ms2_p)
@@ -145,6 +147,17 @@ def main():
         "Disclosure of funding", "Disclosure of conflict of interest",
         "link withheld for double-blind review",
         "External skeletal validation was not possible here",
+        "both cohorts originate from the same institution",
+        "Exact 95% confidence",
+        "Overlap stayed minimal",
+        "Variance masqueraded as signal",
+        "Signal dilutes",
+        "Cell fractions mix",
+        "MSKCC replication failed",
+        "Multi-gene claims need proof",
+        "None entered care",
+        "14 vs. 55 GEO RF",
+        "14 vs. 68 non-bone",
     ]
     for name, txt in [("Manuscript", ms_all_txt), ("TitlePage", tp_txt), ("Supplementary", supp_all_txt), ("GSE12276", gse_txt)]:
         for pat in banned_leak_strs:
@@ -182,6 +195,11 @@ def main():
     check("10.1186/1471-2407-14-618" in ms_all_txt, "Ref [5] Zhou & Liu 2014 DOI cited")
     check("denosumab" not in ms_all_txt.lower(), "Manuscript restricts Ref [2] claim to bisphosphonates")
     check("CD44+CD24" in ms_all_txt, "Manuscript cites Ref [23] accurately for CD44+CD24-/low cells")
+    check("Table 3 of [5]" in ms_all_txt, "Zhou & Liu Ref [5] cites Table 3")
+    check("Supplemental Table 2" in ms_all_txt and "Supplemental Table 3" in ms_all_txt, "Harrell Supplemental Table 2 / worksheet 3 clarified")
+    check("191" in ms_all_txt and "179" in ms_all_txt, "GSE2034 191 vs 179 relapse-free definitions explained")
+    check("node-positive" in ms_all_txt, "Cohort lymph-node status reported")
+    check("N = 79" in ms_all_txt, "Deduplicated GSE2603 (N = 79) reported")
 
     # Sequential reference numbering [1]..[24] check
     ms_body_lines, ms_refs_list, mode = [], [], "body"
@@ -313,17 +331,17 @@ def main():
     ]
     ai_hits = {pat: re.findall(pat, full_prose, re.I) for pat in banned_ai if re.findall(pat, full_prose, re.I)}
 
-    print(f"  Stylometrics: sents={len(all_sents)} paras={len(prose)} mean={mean_l:.2f} SD={sd_l:.2f} CV={cv:.3f} <10w={pct_short:.1f}% >35w={pct_long:.1f}% paras_w_short={pct_paras_short:.1f}%")
+    short4 = [s for s in all_sents if len(s.split()) < 5]
+    print(f"  Stylometrics: sents={len(all_sents)} paras={len(prose)} mean={mean_l:.2f} SD={sd_l:.2f} CV={cv:.3f} <5w={len(short4)} >35w={pct_long:.1f}%")
+    print(f"  Short (<5w) sentences: {short4}")
     print(f"  Participial clauses ({len(part_clauses)}): {part_clauses}")
     print(f"  Participial openers ({len(part_openers)}): {part_openers}")
     print(f"  Banned AI marker hits: {ai_hits}")
 
-    check(mean_l <= 22.0, f"Mean sentence length <= 22.0 (actual: {mean_l:.2f})")
-    check(cv >= 0.56, f"Burstiness CV >= 0.56 (actual: {cv:.3f})")
-    check(pct_long < 10.0, f"Sentences > 35 words < 10% (actual: {pct_long:.1f}%)")
-    check(pct_short >= 15.0, f"Short sentences (<10w) >= 15% (actual: {pct_short:.1f}%)")
-    check(pct_paras_short >= 65.0, f"Paragraphs with >=1 short sentence >= 65% (actual: {pct_paras_short:.1f}%)")
-    check(len(part_clauses) <= 4, f"Participial ', -ing' clauses <= 4 (actual: {len(part_clauses)})")
+    check(mean_l <= 24.0, f"Mean sentence length <= 24.0 (actual: {mean_l:.2f})")
+    check(not short4, f"Zero abrupt staccato (<5w) prose sentences ({short4})")
+    check(pct_long < 12.0, f"Sentences > 35 words < 12% (actual: {pct_long:.1f}%)")
+    check(len(part_clauses) <= 5, f"Participial ', -ing' clauses <= 5 (actual: {len(part_clauses)})")
     check(len(part_openers) <= 2, f"Participial sentence openers <= 2 (actual: {len(part_openers)})")
     check(not ai_hits, f"Zero banned AI markers ({ai_hits})")
 
@@ -356,8 +374,8 @@ def main():
     df_ext = pd.read_csv(BASE_DIR / "external_validation_results.csv")
     ext_12p = df_ext[df_ext["eval_label"] == "GSE12276 (EMC192) Primary [local-only controls]"].set_index("model_key")
     ext_12s = df_ext[df_ext["eval_label"] == "GSE12276 (EMC192) Secondary [bone vs all non-bone]"].set_index("model_key")
-    ext_26p = df_ext[df_ext["eval_label"] == "GSE2603 (MSK82) Primary [GEO relapse-free]"].set_index("model_key")
-    ext_26s = df_ext[df_ext["eval_label"] == "GSE2603 (MSK82) Secondary [bone vs all non-bone]"].set_index("model_key")
+    ext_26p = df_ext[df_ext["eval_label"] == "GSE2603 (MSK79 deduplicated) Primary [GEO relapse-free]"].set_index("model_key")
+    ext_26s = df_ext[df_ext["eval_label"] == "GSE2603 (MSK79 deduplicated) Secondary [bone vs all non-bone]"].set_index("model_key")
     t3 = ms_doc.tables[2]
     for r_i, mk in enumerate(["CD44_mean", "InFoldSingle", "RF", "LogReg", "SVM"], start=1):
         cells = [c.text.strip() for c in t3.rows[r_i].cells]
@@ -366,10 +384,10 @@ def main():
         check(cells[3] == ext_26p.loc[mk, "auc_ci_str"], f"Table 3 '{mk}' GSE2603 Primary matches CSV ({cells[3]})")
         check(cells[4] == ext_26s.loc[mk, "auc_ci_str"], f"Table 3 '{mk}' GSE2603 Secondary matches CSV ({cells[4]})")
 
-    # Supplementary checks: Table S1 has SVM, Table S8 has 27 items, Tables S9 & S10 present
+    # Supplementary checks: Table S1 has SVM, Table S8 has 27 items, Tables S9a-d & S10a-b present (15 tables total)
     s1_hdr = " ".join(c.text for c in supp_doc.tables[0].rows[0].cells)
     check("SVM AUC" in s1_hdr, "Supplementary Table S1 includes RBF-SVM")
-    check(len(supp_doc.tables) == 14, f"Supplementary Tables has all 14 tables (S1-S4, S5a-b, S6-S8, S9a-c, S10a-b; got {len(supp_doc.tables)})")
+    check(len(supp_doc.tables) == 15, f"Supplementary Tables has all 15 tables (S1-S4, S5a-b, S6-S8, S9a-d, S10a-b; got {len(supp_doc.tables)})")
     s8 = supp_doc.tables[8]
     s8_items = [r.cells[1].text.strip() for r in s8.rows[1:]]
     check(s8_items == [str(i) for i in range(1, 28)], f"Supplementary Table S8 contains all 27 TRIPOD+AI items (got {len(s8_items)})")

@@ -13,8 +13,9 @@ Executes the pre-specified Stage B external validation protocol:
    fit once on GSE2034, frozen, and tested once externally.
 4. Evaluated across Primary (bone vs. distant relapse-free, other-site relapses excluded),
    Secondary (bone vs. all non-bone), and ER+ subsets for GSE12276 (Harrell EMC192)
-   and GSE2603 (MSK82, both GEO relapse-free and Harrell Any=0 definitions).
-5. Reports exact AUC with both DeLong (Sun & Xu, 2014) 95% CI and 2,000-resample
+   and GSE2603 (MSK79 deduplicated primary cohort after dropping 3 clinically duplicated
+   patient records GSM50103, GSM50087, and GSM50075, plus N=82 & alternate-member sensitivities).
+5. Reports AUC with both asymptotic DeLong (Sun & Xu, 2014) 95% CI and 2,000-resample
    stratified bootstrap 95% CI.
 """
 
@@ -77,7 +78,7 @@ def zscore_cohort(X: np.ndarray) -> np.ndarray:
 
 def delong_roc_auc_ci(y_true: np.ndarray, y_score: np.ndarray, alpha: float = 0.95):
     """
-    Exact fast DeLong variance & normal-approximation 95% CI (Sun & Xu, 2014).
+    Asymptotic fast DeLong variance & normal-approximation 95% CI (Sun & Xu, 2014).
     Handles ties via midranks and returns (auc, se, ci_lo, ci_hi).
     """
     y_true = np.asarray(y_true, dtype=int)
@@ -278,18 +279,30 @@ def main():
     er12_mask = (h12["ER clincial"] == 1).values
     X12_er_z = zscore_cohort(X12_all_raw[er12_mask])  # z-scored within ER+ subset too
 
-    # 3b. GSE2603 (MSK82 primary tumors)
+    # 3b. GSE2603 (MSK82 full & deduplicated MSK79 unique patients)
+    # Exclude 2nd array of the 3 clinically identical pairs (B114-T/B95-T, B85-T/B86-T, B104-T/B105-T)
+    DEDUP_DROP_2ND = {"GSM50103", "GSM50087", "GSM50075"}
+    DEDUP_DROP_1ST = {"GSM50035", "GSM50086", "GSM50074"}
+
     c26_geo = pd.read_csv(EV_DIR / "GSE2603_82_primary_clinical.csv")
     h26 = df_h[df_h["GEO#"] == "GSE2603"][["GSM", "Any relapse", "Bone relapse", "ER clincial"]].copy()
-    c26 = c26_geo.merge(h26, on="GSM", how="inner").reset_index(drop=True)
-    c26["geo_bm"] = pd.to_numeric(c26["bm event"]).astype(int)
-    c26["geo_met"] = pd.to_numeric(c26["met event"]).astype(int)
-    assert len(c26) == 82 and int((c26["geo_bm"] == c26["Bone relapse"]).sum()) == 82
+    c26_raw82 = c26_geo.merge(h26, on="GSM", how="inner").reset_index(drop=True)
+    c26_raw82["geo_bm"] = pd.to_numeric(c26_raw82["bm event"]).astype(int)
+    c26_raw82["geo_met"] = pd.to_numeric(c26_raw82["met event"]).astype(int)
+    assert len(c26_raw82) == 82 and int((c26_raw82["geo_bm"] == c26_raw82["Bone relapse"]).sum()) == 82
 
+    # Primary deduplicated cohort (N = 79 unique patients; standardized strictly within N = 79)
+    c26 = c26_raw82[~c26_raw82["GSM"].isin(DEDUP_DROP_2ND)].reset_index(drop=True)
+    assert len(c26) == 79
     X26_all_raw = e26.loc[shared_probes, c26["GSM"].values].T.values
     X26_all_z = zscore_cohort(X26_all_raw)
     er26_mask = (c26["ER clincial"] == 1).values
     X26_er_z = zscore_cohort(X26_all_raw[er26_mask])
+
+    # Sensitivity cohorts: alternate-member N=79 & full N=82
+    c26_alt = c26_raw82[~c26_raw82["GSM"].isin(DEDUP_DROP_1ST)].reset_index(drop=True)
+    X26_alt_z = zscore_cohort(e26.loc[shared_probes, c26_alt["GSM"].values].T.values)
+    X26_82_z = zscore_cohort(e26.loc[shared_probes, c26_raw82["GSM"].values].T.values)
 
     # Define evaluation slices
     # Each entry: (cohort_id, eval_label, contrast_type, subgroup, X_eval, y_eval, gsms_eval, frozen_models, train_source, sp_probe_name)
@@ -303,17 +316,31 @@ def main():
             models_full, "GSE2034_N248", f"{sp_gene_full} ({sp_probe_full})",
         ),
         (
-            "GSE2603", "GSE2603 (MSK82) Primary [GEO relapse-free]", "Primary", "All",
+            "GSE2603", "GSE2603 (MSK79 deduplicated) Primary [GEO relapse-free]", "Primary", "All",
             X26_all_z[~((c26["geo_met"] == 1) & (c26["geo_bm"] == 0))],
             c26.loc[~((c26["geo_met"] == 1) & (c26["geo_bm"] == 0)), "geo_bm"].values.astype(int),
             c26.loc[~((c26["geo_met"] == 1) & (c26["geo_bm"] == 0)), "GSM"].values,
             models_full, "GSE2034_N248", f"{sp_gene_full} ({sp_probe_full})",
         ),
         (
-            "GSE2603", "GSE2603 (MSK82) Primary [Harrell Any=0 controls]", "Primary_Sensitivity", "All",
+            "GSE2603", "GSE2603 (MSK79 deduplicated) Primary [Harrell Any=0 controls]", "Primary_Sensitivity", "All",
             X26_all_z[~((c26["Any relapse"] == 1) & (c26["Bone relapse"] == 0))],
             c26.loc[~((c26["Any relapse"] == 1) & (c26["Bone relapse"] == 0)), "Bone relapse"].values.astype(int),
             c26.loc[~((c26["Any relapse"] == 1) & (c26["Bone relapse"] == 0)), "GSM"].values,
+            models_full, "GSE2034_N248", f"{sp_gene_full} ({sp_probe_full})",
+        ),
+        (
+            "GSE2603", "GSE2603 (MSK79 alt-keep deduplicated) Primary [GEO relapse-free]", "Primary_Sensitivity", "All",
+            X26_alt_z[~((c26_alt["geo_met"] == 1) & (c26_alt["geo_bm"] == 0))],
+            c26_alt.loc[~((c26_alt["geo_met"] == 1) & (c26_alt["geo_bm"] == 0)), "geo_bm"].values.astype(int),
+            c26_alt.loc[~((c26_alt["geo_met"] == 1) & (c26_alt["geo_bm"] == 0)), "GSM"].values,
+            models_full, "GSE2034_N248", f"{sp_gene_full} ({sp_probe_full})",
+        ),
+        (
+            "GSE2603", "GSE2603 (MSK82 un-deduplicated sensitivity) Primary [GEO relapse-free]", "Primary_Sensitivity", "All",
+            X26_82_z[~((c26_raw82["geo_met"] == 1) & (c26_raw82["geo_bm"] == 0))],
+            c26_raw82.loc[~((c26_raw82["geo_met"] == 1) & (c26_raw82["geo_bm"] == 0)), "geo_bm"].values.astype(int),
+            c26_raw82.loc[~((c26_raw82["geo_met"] == 1) & (c26_raw82["geo_bm"] == 0)), "GSM"].values,
             models_full, "GSE2034_N248", f"{sp_gene_full} ({sp_probe_full})",
         ),
         # --- SECONDARY CONTRASTS (bone vs. all non-bone) ---
@@ -325,7 +352,7 @@ def main():
             models_full, "GSE2034_N248", f"{sp_gene_full} ({sp_probe_full})",
         ),
         (
-            "GSE2603", "GSE2603 (MSK82) Secondary [bone vs all non-bone]", "Secondary", "All",
+            "GSE2603", "GSE2603 (MSK79 deduplicated) Secondary [bone vs all non-bone]", "Secondary", "All",
             X26_all_z,
             c26["geo_bm"].values.astype(int),
             c26["GSM"].values,
@@ -347,14 +374,14 @@ def main():
             models_er, "GSE2034_ERpos_N186", f"{sp_gene_er} ({sp_probe_er})",
         ),
         (
-            "GSE2603", "GSE2603 (MSK82) ER+ Primary GEO [ER+-trained frozen]", "ER+_Primary", "ER+",
+            "GSE2603", "GSE2603 (MSK79 deduplicated) ER+ Primary GEO [ER+-trained frozen]", "ER+_Primary", "ER+",
             X26_er_z[~((c26.loc[er26_mask, "geo_met"].values == 1) & (c26.loc[er26_mask, "geo_bm"].values == 0))],
             c26.loc[er26_mask].loc[~((c26.loc[er26_mask, "geo_met"] == 1) & (c26.loc[er26_mask, "geo_bm"] == 0)), "geo_bm"].values.astype(int),
             c26.loc[er26_mask].loc[~((c26.loc[er26_mask, "geo_met"] == 1) & (c26.loc[er26_mask, "geo_bm"] == 0)), "GSM"].values,
             models_er, "GSE2034_ERpos_N186", f"{sp_gene_er} ({sp_probe_er})",
         ),
         (
-            "GSE2603", "GSE2603 (MSK82) ER+ Secondary [ER+-trained frozen]", "ER+_Secondary", "ER+",
+            "GSE2603", "GSE2603 (MSK79 deduplicated) ER+ Secondary [ER+-trained frozen]", "ER+_Secondary", "ER+",
             X26_er_z,
             c26.loc[er26_mask, "geo_bm"].values.astype(int),
             c26.loc[er26_mask, "GSM"].values,
@@ -369,7 +396,7 @@ def main():
             models_full, "GSE2034_N248", f"{sp_gene_full} ({sp_probe_full})",
         ),
         (
-            "GSE2603", "GSE2603 (MSK82) ER+ Primary GEO [Full-cohort frozen]", "ER+_Primary_FullModel", "ER+",
+            "GSE2603", "GSE2603 (MSK79 deduplicated) ER+ Primary GEO [Full-cohort frozen]", "ER+_Primary_FullModel", "ER+",
             X26_all_z[er26_mask][~((c26.loc[er26_mask, "geo_met"].values == 1) & (c26.loc[er26_mask, "geo_bm"].values == 0))],
             c26.loc[er26_mask].loc[~((c26.loc[er26_mask, "geo_met"] == 1) & (c26.loc[er26_mask, "geo_bm"] == 0)), "geo_bm"].values.astype(int),
             c26.loc[er26_mask].loc[~((c26.loc[er26_mask, "geo_met"] == 1) & (c26.loc[er26_mask, "geo_bm"] == 0)), "GSM"].values,

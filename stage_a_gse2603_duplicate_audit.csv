@@ -1,0 +1,4 @@
+GSM_1,Sample_1,GSM_2,Sample_2,Subtype_1,Subtype_2,PR_1,PR_2,pos_LN,raw_log2_r,raw_r_rank_of_3321,probe_z_r,probe_z_rank_of_3321,cohort_raw_r_median,cohort_z_r_median,cohort_z_r_p95,cohort_z_r_p99,cohort_z_r_max,action,note
+GSM50035,B114-T,GSM50103,B95-T,Basal,Basal,N,N,3,0.8843,489,0.1058,358,0.8579,-0.0178,0.1537,0.2434,0.5861,Excluded GSM50103; retained GSM50035,Identical age/size/LN/ER/PR/MFS/lung_met
+GSM50086,B85-T,GSM50087,B86-T,Her2,LumB,N,N,1,0.8834,513,0.1136,324,0.8579,-0.0178,0.1537,0.2434,0.5861,Excluded GSM50087; retained GSM50086,Identical age/size/LN/ER/PR/MFS/relapse-free
+GSM50074,B104-T,GSM50075,B105-T,LumA,Claudin,N,P,3,0.8857,444,0.2164,59,0.8579,-0.0178,0.1537,0.2434,0.5861,Excluded GSM50075; retained GSM50074,Identical age/size/LN/ER/MFS/relapse-free; PR differs (N vs P)

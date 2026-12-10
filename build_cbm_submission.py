@@ -217,6 +217,7 @@ def load_metrics_bundle():
     df_stagea_counts = pd.read_csv(BASE_DIR / "stage_a_harrell_cohort_counts.csv").set_index("GEO")
     df_stagea_ov = pd.read_csv(BASE_DIR / "stage_a_emc_overlap_verified.csv")
     df_stagea_26 = pd.read_csv(BASE_DIR / "stage_a_gse2603_crosscheck.csv")
+    df_stagea_dup26 = pd.read_csv(BASE_DIR / "stage_a_gse2603_duplicate_audit.csv")
 
     from sklearn.metrics import roc_auc_score
     pooled = {
@@ -253,6 +254,7 @@ def load_metrics_bundle():
         "sa_counts": df_stagea_counts,
         "sa_ov": df_stagea_ov,
         "sa_26": df_stagea_26,
+        "sa_dup26": df_stagea_dup26,
         "pooled": pooled,
         "j_42_123": f"{j_42_123:.3f}",
         "j_42_456": f"{j_42_456:.3f}",
@@ -276,30 +278,30 @@ def write_gse12276_report():
 
 **Audited Discovery Cohort**: GEO [GSE2034](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE2034) (Wang et al., *Lancet* 2005; GPL96, $N = 286$)  
 **External Validation Cohorts**: GEO [GSE12276](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE12276) (Bos et al., *Nature* 2009; GPL570) and GEO [GSE2603](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE2603) (Minn et al., *Nature* 2005; GPL96)  
-**Curated Relapse Annotation Source**: Harrell et al., *Breast Cancer Res Treat* 2012;132(2):523–535 ([DOI: 10.1007/s10549-011-1619-7](https://doi.org/10.1007/s10549-011-1619-7), `Supplemental Table 3`)  
-**Feasibility Verdict**: **FEASIBLE via Harrell et al. (2012) Organ-Specific Relapse Annotations (with Control-Group & Overlap Auditing)**  
+**Curated Relapse Annotation Source**: Harrell et al., *Breast Cancer Res Treat* 2012;132(2):523–535 ([DOI: 10.1007/s10549-011-1619-7](https://doi.org/10.1007/s10549-011-1619-7); referenced as *Supplemental Table 2* in text and stored on worksheet `Supplemental Table 3` of the published Excel workbook)  
+**Feasibility Verdict**: **FEASIBLE via Harrell et al. (2012) Organ-Specific Relapse Annotations (with Control-Group, Nodal & Overlap Auditing)**  
 
 ---
 
 ## 1. Executive Summary
 
-- **NCBI GEO metadata alone lacks bone relapse labels for GSE12276:** In the raw GEO series matrix (`N = 204`), non-brain metastases are pooled into `"other"` (`n = 169`), alongside `"local"` (`n = 19`), `"brain + other"` (`n = 8`), and `"brain"` (`n = 8`).
-- **Harrell et al. (2012) Supplemental Table 3 supplies organ-specific labels across 855 tumors:** Mapping GEO `GSM` accessions yields curated binary bone relapse and overall relapse labels for **GSE12276** (`EMC192`, $N = 192$: `102` bone, `71` other-site distant, `19` distant relapse-free [`Any relapse = 0`]; ER status: `116` ER+, `73` ER−, `3` missing) and **GSE2603** (`MSK82`, $N = 82$ primary tumors: `14` bone, `46` ER+, `36` ER−).
+- **NCBI GEO metadata alone lacks bone relapse labels for GSE12276:** In the raw GEO series matrix (`N = 204`), non-brain metastases are pooled into `"other"` (`n = 169`), alongside `"local"` (`n = 19`), `"brain + other"` (`n = 8`), and `"brain"` (`n = 8`). Nodal status is omitted in GEO metadata for GSE12276, whereas Harrell et al. code all 192 `EMC192` tumors as lymph-node-negative (`LN status = 0`).
+- **Harrell et al. (2012) (`N = 855`) supplies organ-specific labels:** Mapping GEO `GSM` accessions yields curated binary bone relapse and overall relapse labels for **GSE12276** (`EMC192`, $N = 192$: `102` bone, `71` other-site distant, `19` distant relapse-free [`Any relapse = 0`]; ER status: `116` ER+, `73` ER−, `3` missing) and **GSE2603** (`MSK82`, $N = 82$ primary tumors: `14` bone, `54/82` [65.9%] node-positive, `46` ER+, `36` ER−). Note that for discovery `GSE2034` (`EMC286`), Harrell et al. list `191` relapse-free (`Any relapse = 0`) and `26` non-bone relapse patients, whereas GEO metadata list `179` relapse-free and `38` non-bone relapses (`12` non-bone GEO relapses are coded `Any = 0` in Harrell; both agree on all `69` bone relapses).
 - **Erasmus MC Duplicate Audit (`check_emc_overlap.py`):** Three-way audit across normalized CEL IDs (`JA-XXX` prefix stripped), exact survival month, and rank-1 cross-platform expression correlation (`22,277` shared probes) identified **11 overlapping patients** between `GSE2034` and the `204` GEO `GSE12276` arrays (`r_z = 0.384–0.540`). Harrell et al. had already excluded all **11** overlapping samples plus `GSM308390` (`705.CEL`, 61 months) when forming `EMC192`, leaving **0 residual patient overlap** with `GSE2034`.
 - **GSE12276 Control-Group Caveat:** All `19` patients with `Any relapse = 0` in Harrell's `EMC192` cohort carry a `local` recurrence label in the raw GEO metadata rather than being completely disease-free. Both the **Primary** contrast (`102` bone vs. `19` local-only distant-relapse-free, $N = 121$) and the **Secondary** contrast (`102` bone vs. `90` all non-bone, $N = 192$) were evaluated.
-- **GSE2603 Label Audit (82 Primary Tumors):** After excluding 22 MDA-MB-231 cell lines and 17 unannotated tumors (`--`), `Bone relapse` (`14` positive, `68` negative) and `ER status` (`46` ER+, `36` ER−) matched **82/82 (100%)** between GEO (`bm event`) and Harrell et al. Three non-bone/non-lung cases (`GSM50062`, `GSM50100`, `GSM50102`) differed on overall relapse status (`GEO met event = 1` vs. `Harrell Any relapse = 0`), so both strict GEO relapse-free controls (`14` vs. `55`, $N = 69$) and Harrell `Any = 0` controls (`14` vs. `58`, $N = 72$) were evaluated.
-- **NKI295 Platform Decision:** `NKI295` ($N = 295$, `53` bone) uses a two-color Agilent array and was omitted to maintain exact single-platform Affymetrix probe-level correspondence (`22,277/22,283` shared probes between `GPL96` and `GPL570`, zero missing values).
+- **GSE2603 Label & Clinical-Duplicate Audit (`82 -> 79` Unique Primary Patients):** After excluding 22 MDA-MB-231 cell lines and 17 unannotated tumors (`--`), `Bone relapse` (`14` positive, `68` negative) and `ER status` (`46` ER+, `36` ER−) matched **82/82 (100%)** between GEO (`bm event`) and Harrell et al.; three non-bone/non-lung cases (`GSM50062`, `GSM50100`, `GSM50102`) differed on overall relapse status (`GEO met event = 1` vs. `Harrell Any relapse = 0`). Three pairs (`GSM50035`/`GSM50103`, `GSM50086`/`GSM50087`, `GSM50074`/`GSM50075`) shared identical clinical records (`raw_r = 0.883–0.886`, `z_r = 0.106–0.216`, discordant subtypes on two pairs); one array per pair (`GSM50103`, `GSM50087`, `GSM50075`) was excluded prior to z-scoring, yielding **$N = 79$ unique patients** (`51/79` [64.6%] node-positive): Primary GEO controls (`14 vs. 53`, $N = 67$), Harrell `Any = 0` controls (`14 vs. 56`, $N = 70$), and Secondary all non-bone (`14 vs. 65`, $N = 79$).
+- **NKI295 Platform Decision:** `NKI295` ($N = 295$, `53` bone, `104` node-positive) uses a two-color Agilent array and was omitted to maintain exact single-platform Affymetrix probe-level correspondence (`22,277/22,283` shared probes between `GPL96` and `GPL570`, zero missing values).
 
 ---
 
 ## 2. Harrell et al. (2012) Cohort Breakdown (`stage_a_harrell_cohort_counts.csv`)
 
-| GEO Accession | Cohort ID | Total $N$ | Bone Relapse | Other-Site Relapse | Distant Relapse-Free (`Any = 0`) | ER+ / ER− / NA |
-|---|---|---:|---:|---:|---:|---|
-| `GSE2034` | `EMC286` | 286 | 69 | 26 | 191 | 209 / 77 / 0 |
-| `GSE12276` | `EMC192` | 192 | 102 | 71 | 19 | 116 / 73 / 3 |
-| `GSE2603` | `MSK82` | 82 | 14 | 10 | 58 | 46 / 36 / 0 |
-| `NKI295` | `NKI295` | 295 | 53 | 31 | 211 | 225 / 70 / 0 |
+| GEO Accession | Cohort ID | Total $N$ | Bone Relapse | Other-Site Relapse | Distant Relapse-Free (`Any = 0`) | ER+ / ER− / NA | LN− / LN+ (Harrell) |
+|---|---|---:|---:|---:|---:|---|---|
+| `GSE2034` | `EMC286` | 286 | 69 | 26 | 191 | 209 / 77 / 0 | 286 / 0 |
+| `GSE12276` | `EMC192` | 192 | 102 | 71 | 19 | 116 / 73 / 3 | 192 / 0 |
+| `GSE2603` | `MSK82` | 82 | 14 | 10 | 58 | 46 / 36 / 0 | 28 / 54 (28 / 51 in `N = 79`) |
+| `NKI295` | `NKI295` | 295 | 53 | 31 | 211 | 225 / 70 / 0 | 191 / 104 |
 """
     out_p = BASE_DIR / "GSE12276_feasibility_report.md"
     out_p.write_text(report_text.lstrip(), encoding="utf-8")
@@ -448,28 +450,28 @@ def build_manuscript(M):
     ext_df = M["ext"]
     ext_12p = ext_df[ext_df["eval_label"] == "GSE12276 (EMC192) Primary [local-only controls]"].set_index("model_key")
     ext_12s = ext_df[ext_df["eval_label"] == "GSE12276 (EMC192) Secondary [bone vs all non-bone]"].set_index("model_key")
-    ext_26p = ext_df[ext_df["eval_label"] == "GSE2603 (MSK82) Primary [GEO relapse-free]"].set_index("model_key")
-    ext_26h = ext_df[ext_df["eval_label"] == "GSE2603 (MSK82) Primary [Harrell Any=0 controls]"].set_index("model_key")
-    ext_26s = ext_df[ext_df["eval_label"] == "GSE2603 (MSK82) Secondary [bone vs all non-bone]"].set_index("model_key")
+    ext_26p = ext_df[ext_df["eval_label"] == "GSE2603 (MSK79 deduplicated) Primary [GEO relapse-free]"].set_index("model_key")
+    ext_26h = ext_df[ext_df["eval_label"] == "GSE2603 (MSK79 deduplicated) Primary [Harrell Any=0 controls]"].set_index("model_key")
+    ext_26s = ext_df[ext_df["eval_label"] == "GSE2603 (MSK79 deduplicated) Secondary [bone vs all non-bone]"].set_index("model_key")
+    ext_26alt = ext_df[ext_df["eval_label"] == "GSE2603 (MSK79 alt-keep deduplicated) Primary [GEO relapse-free]"].set_index("model_key")
+    ext_26_82 = ext_df[ext_df["eval_label"] == "GSE2603 (MSK82 un-deduplicated sensitivity) Primary [GEO relapse-free]"].set_index("model_key")
     ext_12er = ext_df[ext_df["eval_label"] == "GSE12276 (EMC192) ER+ Primary [ER+-trained frozen]"].set_index("model_key")
     ext_12er_f = ext_df[ext_df["eval_label"] == "GSE12276 (EMC192) ER+ Primary [Full-cohort frozen]"].set_index("model_key")
-    ext_26er = ext_df[ext_df["eval_label"] == "GSE2603 (MSK82) ER+ Primary GEO [ER+-trained frozen]"].set_index("model_key")
-    ext_26er_f = ext_df[ext_df["eval_label"] == "GSE2603 (MSK82) ER+ Primary GEO [Full-cohort frozen]"].set_index("model_key")
+    ext_26er = ext_df[ext_df["eval_label"] == "GSE2603 (MSK79 deduplicated) ER+ Primary GEO [ER+-trained frozen]"].set_index("model_key")
+    ext_26er_f = ext_df[ext_df["eval_label"] == "GSE2603 (MSK79 deduplicated) ER+ Primary GEO [Full-cohort frozen]"].set_index("model_key")
 
     # Concise CBM Abstract (<= 250 words)
     add_heading_1(doc, "Abstract")
     abs_text = (
-        f"Published bone metastasis classifiers built on public microarray cohorts (which include GSE2034) report area under the receiver operating characteristic curve (ROC-AUC) values near 0.85–0.92, whereas cross-cohort evaluation yields lower accuracy. "
+        f"A published bone metastasis classifier built on pooled microarray cohorts including GSE2034 reported an area under the receiver operating characteristic curve (ROC-AUC) of 0.858–0.921, whereas cross-cohort evaluation yields lower accuracy. "
         f"We audited repeated nested cross-validation (5×5 outer folds across three seeds) on GSE2034 (69 bone relapses vs. 179 relapse-free controls) using Elastic-Net logistic regression, Random Forest (RF), and RBF-SVM. "
         f"Normalization, ANOVA screening, class weights, and Youden threshold calibration remained inside training folds. "
-        f"In GSE2034, multivariate models achieved ROC-AUCs of {svm_auc_m}–{rf_auc_m} (permutation p <= 0.020). "
-        f"Discrimination was comparable to an in-fold single probe (AUC 0.627; p = {p_inf}) and an 8-probe CD44 baseline (AUC 0.704; p = {p_cd44}). "
-        f"Top-20 RF rankings diverged across seeds (mean Jaccard J = {M['j_mean']}). "
-        f"Un-nested probe screening across all 248 patients inflated real-data AUCs to {lk_min}–{lk_max} and Gaussian noise to {nk_min}–{nk_max}. "
-        f"Frozen GSE2034 models were externally tested on non-overlapping Erasmus MC GSE12276 (102 bone vs. 19 local-only controls) and MSKCC GSE2603 (14 bone vs. 55 controls). "
-        f"Primary discrimination replicated on GSE12276 for RF (AUC {ext_12p.loc['RF', 'auc']:.3f}, 95% CI {ext_12p.loc['RF', 'delong_ci_lo']:.3f}–{ext_12p.loc['RF', 'delong_ci_hi']:.3f}). "
-        f"Single-probe CD44 ({ext_12p.loc['InFoldSingle', 'auc']:.3f}) and untrained CD44 ({ext_12p.loc['CD44_mean', 'auc']:.3f}) performed comparably to RF. All-control AUCs fell to {ext_12s.loc['LogReg', 'auc']:.3f}–{ext_12s.loc['RF', 'auc']:.3f}. "
-        f"On GSE2603, neither frozen models ({ext_26p.loc['RF', 'auc']:.3f}–{ext_26p.loc['SVM', 'auc']:.3f}) nor CD44 ({ext_26p.loc['CD44_mean', 'auc']:.3f}) exceeded chance."
+        f"In GSE2034, multivariate models achieved ROC-AUCs of {svm_auc_m}–{rf_auc_m} (permutation p <= 0.020), comparable to an in-fold single probe (AUC 0.627; p = {p_inf}) and an 8-probe CD44 baseline (AUC 0.704; p = {p_cd44}). "
+        f"Top-20 RF rankings diverged across seeds (mean Jaccard J = {M['j_mean']}), while un-nested screening inflated real-data AUCs to {lk_min}–{lk_max} and Gaussian noise to {nk_min}–{nk_max}. "
+        f"Frozen GSE2034 models were tested externally on non-overlapping Erasmus MC GSE12276 (102 bone vs. 19 local-only controls) and deduplicated MSKCC GSE2603 (N = 79; 14 bone vs. 53 controls). "
+        f"Discrimination partly replicated in the same-institution GSE12276 cohort for RF (AUC {ext_12p.loc['RF', 'auc']:.3f}, 95% CI {ext_12p.loc['RF', 'delong_ci_lo']:.3f}–{ext_12p.loc['RF', 'delong_ci_hi']:.3f}), single-probe CD44 ({ext_12p.loc['InFoldSingle', 'auc']:.3f}), and untrained CD44 ({ext_12p.loc['CD44_mean', 'auc']:.3f}). "
+        f"Elastic-Net did not replicate ({ext_12p.loc['LogReg', 'auc']:.3f}, 95% CI {ext_12p.loc['LogReg', 'delong_ci_lo']:.3f}–{ext_12p.loc['LogReg', 'delong_ci_hi']:.3f}), all-control AUCs fell to {ext_12s.loc['LogReg', 'auc']:.3f}–{ext_12s.loc['RF', 'auc']:.3f}, and no model exceeded chance on GSE2603 ({ext_26p.loc['InFoldSingle', 'auc']:.3f}–{ext_26p.loc['SVM', 'auc']:.3f}). "
+        f"Overall, multi-gene classifiers offered no validated advantage over single-probe baselines. Strict in-fold validation and multi-center testing remain essential."
     )
     add_body_p(doc, abs_text, space_after=6, align=WD_ALIGN_PARAGRAPH.JUSTIFY)
 
@@ -486,17 +488,17 @@ def build_manuscript(M):
         "Bone is the most frequent site of distant recurrence in breast cancer, especially in estrogen receptor-positive (ER+) disease [1]. "
         "Early markers of bone tropism help select candidates for adjuvant bisphosphonate therapy [2]. "
         "Since 2005, Gene Expression Omnibus (GEO) cohort GSE2034 has served as a primary testbed for predictive modeling [3]. "
-        "It profiles 286 lymph-node-negative primary tumors on Affymetrix HG-U133A microarrays."
+        "The cohort profiles 286 lymph-node-negative primary breast tumors from patients who received no adjuvant systemic therapy on Affymetrix HG-U133A microarrays [3]."
     )
     add_body_p(
         doc,
         "Machine learning (ML) pipelines apply Random Forest (RF), radial basis function Support Vector Machines (RBF-SVM), penalized regression, "
         "and neural networks to microarray cohorts and frequently report high discrimination. "
-        "For example, Albaradei et al. [4] pooled five GEO cohorts including GSE2034, selected differentially expressed genes via ImaGEO across 370 tumors, "
-        "used an 80/20 split (296 train, 74 validation), and reported ROC-AUCs of 0.921 internally and 0.858 on TCGA data. "
-        "By contrast, Zhou and Liu [5] trained a Dysregulated Pathway Based prediction Model (DPBM) on pooled external cohorts (GSE12276, GSE2603, and NKI295) "
-        "and evaluated GSE2034 independently, obtaining AUC 0.61 (comparator SVMs 0.60). "
-        "Random gene sets often match published signatures in breast cancer prognosis [6]. Overlap stayed minimal. None entered care."
+        "For example, Albaradei et al. [4] pooled five GEO cohorts including GSE2034 and selected differentially expressed genes via ImaGEO across 370 tumors. "
+        "On an 80/20 split (296 train, 74 validation), their classifier achieved ROC-AUCs of 0.921 internally and 0.858 on TCGA data. "
+        "By contrast, Zhou and Liu [5] trained a Dysregulated Pathway Based prediction Model (DPBM) on pooled external cohorts (GSE12276, GSE2603, and NKI295). "
+        "When evaluated independently on GSE2034, DPBM achieved an AUC of 0.61 compared with 0.60 for comparator SVM classifiers (Table 3 of [5]). "
+        "Random gene sets also frequently match published signatures in breast cancer outcome prediction [6]."
     )
     add_body_p(
         doc,
@@ -512,8 +514,8 @@ def build_manuscript(M):
         "Comparators were an unbiased in-fold single probe and a literature CD44 baseline tested via the Nadeau–Bengio corrected t-test. "
         "We also examined ER+ subgroup retraining, in-fold Youden threshold calibration, cross-seed feature stability via Jaccard similarity (J) "
         "and Shapley Additive Explanations (SHAP), and synthetic Gaussian noise leakage. "
-        "Using organ-specific relapse annotations curated by Harrell et al. [11], we further froze GSE2034 models and tested external generalization "
-        "in non-overlapping Erasmus MC (GSE12276) and Memorial Sloan Kettering (GSE2603) cohorts."
+        "Using organ-specific relapse annotations compiled by Harrell et al. [11], we further froze GSE2034 models and tested external generalization "
+        "in non-overlapping Erasmus MC (GSE12276) and deduplicated Memorial Sloan Kettering Cancer Center (MSKCC; GSE2603) cohorts."
     )
 
     # 2. Materials and methods
@@ -522,10 +524,9 @@ def build_manuscript(M):
     add_heading_2(doc, "2.1. Discovery cohort curation and ethics statement")
     add_body_p(
         doc,
-        "Expression profiles and clinical annotations came from NCBI GEO accession GSE2034 (Affymetrix HG-U133A, GPL96, 22,283 probes) [3]. "
+        "Expression profiles and clinical annotations came from NCBI GEO accession GSE2034 (Affymetrix HG-U133A, GPL96, 22,283 probes; 286 lymph-node-negative primary tumors without adjuvant systemic therapy) [3]. "
         "Because all datasets are public and de-identified, institutional review board approval and informed consent were not required. "
-        "Raw MAS5 intensities from the series matrix underwent log2(x + 1) transformation. Clinical metadata came from the GEO SOFT file. "
-        "Arrays linked cleanly by GSM accession."
+        "Raw MAS5 intensities from the series matrix underwent log2(x + 1) transformation, clinical metadata came from the GEO SOFT file, and arrays were linked cleanly by GSM accession."
     )
     add_body_p(
         doc,
@@ -540,26 +541,26 @@ def build_manuscript(M):
     add_heading_2(doc, "2.2. Repeated nested cross-validation and model specifications")
     add_body_p(
         doc,
-        "Pipelines followed TRIPOD+AI reporting [12]. "
-        "Three random seeds (42, 123, 456) generated 15 stratified five-fold outer splits (n_train = 198–199, n_test = 49–50 in primary runs; "
-        "n_train = 148–149, n_test = 37–38 in ER+ runs). Inner five-fold validation tuned ROC-AUC hyperparameters. "
+        "All modeling and validation pipelines adhered to the TRIPOD+AI reporting guideline [12]. "
+        "Three random seeds (42, 123, 456) generated 15 stratified five-fold outer splits (n_train = 198–199, n_test = 49–50 in primary runs; n_train = 148–149, n_test = 37–38 in ER+ runs). "
+        "Inner five-fold validation tuned ROC-AUC hyperparameters. "
         "In-fold pipelines applied StandardScaler variance normalization, ANOVA F-test probe filtering (SelectKBest, k in {50, 200}), "
-        "and inverse-frequency class weights (~1:2.6). Test folds stayed isolated."
+        "and inverse-frequency class weights (~1:2.6) strictly inside training partitions so outer test folds remained isolated."
     )
     add_body_p(
         doc,
         "Three scikit-learn [13] classifiers were evaluated: Elastic-Net logistic regression (SAGA solver, L1 ratio 0.5, balanced weights, C in {0.01, 0.1, 1.0}), "
         "Random Forest (100 trees, balanced subsample weights, leaf size >= 3, depth in {5, None}), and RBF-SVM (balanced weights, Platt scaling, C in {0.1, 1.0, 10.0}). "
-        "Metrics ran at two cutoffs: 0.50 and inner Youden t* (J_Youden = sensitivity + specificity - 1) [14] across N = 248 and ER+ N = 186. Test folds stayed unseen."
+        "Evaluation metrics were computed at the default 0.50 cutoff and at an inner Youden threshold t* (J_Youden = sensitivity + specificity - 1) [14] across N = 248 and ER+ N = 186 without using test-fold labels."
     )
 
     add_heading_2(doc, "2.3. Single-feature baselines and statistical testing")
     add_body_p(
         doc,
-        "Whole-cohort candidate selection introduces bias. Our main comparator therefore picked the single probe "
-        "with the highest training-fold ANOVA F-statistic (SelectKBest, k = 1) and fit balanced logistic regression. On identical outer splits, "
-        "we tested clinical ER status alone, an 8-probe CD44 mean z-score, all eight CD44 probes (excluding RACGAP1 probe 222077_s_at), "
-        "and ER plus CD44 across canonical probes 204489_s_at, 204490_s_at, 209835_x_at, 210916_s_at, 212014_x_at, 212063_at, 216056_at, and 217523_at. "
+        "Because whole-cohort candidate selection introduces bias, our primary comparator selected the single probe "
+        "with the highest training-fold ANOVA F-statistic (SelectKBest, k = 1) and fit balanced logistic regression. "
+        "On identical outer splits, we tested clinical ER status alone, an 8-probe CD44 mean z-score, all eight CD44 probes (omitting RACGAP1 probe 222077_s_at), and ER plus CD44. "
+        "The canonical CD44 set comprised probes 204489_s_at, 204490_s_at, 209835_x_at, 210916_s_at, 212014_x_at, 212063_at, 216056_at, and 217523_at. "
         "Pairwise comparisons used the Nadeau–Bengio [15] corrected resampled t-test (K = 15, n_train = 198–199, n_test = 49–50, df = 14; ER+ n_test = 37–38). "
         "Global above-chance signal was tested with 100 label permutations on seed 42 via the Phipson–Smyth estimator p = (b + 1)/(m + 1) [16]."
     )
@@ -577,30 +578,40 @@ def build_manuscript(M):
     add_heading_2(doc, "2.5. External validation cohorts and frozen evaluation protocol")
     add_body_p(
         doc,
-        f"Although raw GEO metadata for GSE12276 [18] pools non-brain metastases into an undifferentiated 'other' label, "
-        f"Harrell et al. [11] compiled first/organ-specific relapse annotations across 855 primary tumors in Supplemental Table 3 ({HARRELL_DOI_URL}). "
-        f"This enabled external testing on GSE12276 (EMC192, N = 192; {GSE12276_URL}) and GSE2603 (MSK82, N = 82; {GSE2603_URL}). "
-        f"Harrell et al. scored organ-specific first/distant relapse, whereas GSE2034 records series-matrix bone relapse indicators. "
-        f"We kept the same contrast: bone relapse versus distant relapse-free (Any relapse = 0). Other-site relapses were excluded in primary runs and kept in secondary runs. "
-        f"Note that all 19 distant-relapse-free (Any relapse = 0) tumors in EMC192 carry local recurrence annotations in GEO. "
-        f"We omitted NKI295 (295 tumors on a two-color Agilent array) to maintain uniform single-platform Affymetrix probe identity across the 22,277 probes shared between GPL96 and GPL570 (zero missing values)."
+        f"Raw GEO metadata for GSE12276 [18] pool non-brain metastases into an undifferentiated 'other' label. "
+        f"Harrell et al. [11] compiled organ-specific first relapse annotations across 855 primary tumors, referenced as Supplemental Table 2 in their text and archived on worksheet 'Supplemental Table 3' of their published workbook ({HARRELL_DOI_URL}). "
+        f"Those annotations enabled external testing on GSE12276 (EMC192, N = 192; {GSE12276_URL}) and GSE2603 (MSK82, 82 primary tumors before deduplication; {GSE2603_URL}). "
+        f"In GSE2034, Harrell et al. record 191 distant-relapse-free patients (Any relapse = 0) and 26 non-bone relapses, whereas GEO discovery metadata list 179 relapse-free controls and 38 non-bone relapses. "
+        f"Twelve non-bone GEO relapses are coded as Any relapse = 0 in Harrell's table, while both sources agree on all 69 bone relapses. "
+        f"Discovery analyses therefore use GEO's GSE2034 endpoints, whereas external validation uses Harrell's organ-specific definitions cross-checked against GEO in GSE2603. "
+        f"Both analyses contrast bone relapse against distant relapse-free patients in primary runs and retain other-site relapses in secondary sensitivity runs. "
+        f"All 19 distant-relapse-free (Any relapse = 0) tumors in EMC192 carry local recurrence annotations in GEO. "
+        f"We omitted NKI295 (295 tumors on an Agilent array) to keep exact Affymetrix probe correspondence across all 22,277 shared GPL96/GPL570 probes (zero missing values)."
     )
     add_body_p(
         doc,
-        "Because GSE2034 and GSE12276 both originated from Erasmus MC, we audited sample overlap using CEL filenames (stripping 'JA-' prefixes and leading zeros), "
-        "exact survival months, and cross-platform gene-expression z-score correlation across the 22,277 shared probes. This audit identified 11 overlapping Erasmus MC patients in raw GEO GSE12276 "
-        "(r_z = 0.384–0.540, all rank #1 of 286). Harrell et al. had already removed all 11 duplicates plus one sample (GSM308390). "
-        "Zero patient overlap remained in EMC192 (102 bone, 71 other-site, 19 local-only; ER status: 116 ER+, 73 ER−, 3 missing). "
-        "In GSE2603 [19], removing 22 MDA-MB-231 cell-line arrays and 17 tumors lacking follow-up yielded 82 primary tumors with 100% agreement "
-        "between GEO ('bm event', 'path er status') and Harrell et al. on bone relapse (14 positive, 68 negative) and ER status (46 ER+, 36 ER−). Cell lines were excluded. "
-        "Three non-bone/non-lung cases (GSM50062, GSM50100, GSM50102) differed only on overall relapse (GEO met event = 1 vs. Harrell Any relapse = 0), so we evaluated both strict GEO relapse-free controls (N = 69) and Harrell Any = 0 controls (N = 72)."
+        "Nodal status and systemic therapy differed markedly across the three Affymetrix cohorts (Supplementary Table S9a). "
+        "All 286 GSE2034 tumors were lymph-node-negative and untreated with adjuvant therapy [3], and GEO omits nodal status for GSE12276 while Harrell codes all 192 EMC192 tumors as node-negative (with 46 chemotherapy and 36 hormone therapy recipients). "
+        "By contrast, 54 of 82 primary GSE2603 tumors (65.9%; 51 of 79 [64.6%] after deduplication) were lymph-node-positive, with 25 chemotherapy and 10 hormone therapy recipients. "
+        "Because GSE2034 and GSE12276 share Erasmus MC provenance, we audited overlap using CEL filenames (stripping 'JA-' prefixes and leading zeros), exact survival months, and z-score expression correlations across the 22,277 shared probes. "
+        "That check detected 11 shared Erasmus MC patients in raw GEO GSE12276 (r_z = 0.384–0.540, all rank #1 of 286). "
+        "Harrell et al. had already excluded all 11 duplicates plus GSM308390, leaving zero overlap in EMC192 (102 bone, 71 other-site, 19 local-only; 116 ER+, 73 ER−, 3 missing)."
     )
     add_body_p(
         doc,
-        "External validation followed a fixed, non-iterative protocol. First, raw MAS5 intensities from GSE12276 and GSE2603 were log2(x + 1)-transformed and standardized probe-wise within each cohort (mean 0, SD 1). "
-        "Second, an untrained CD44 score multiplied the within-cohort 8-probe mean z-score by -1 so lower CD44 indicated higher risk (direction fixed from GSE2034). "
-        "Third, Elastic-Net, RF, RBF-SVM, and the single-probe selector (k = 1) were fit once on primary GSE2034 (N = 248 across 22,277 shared probes; inner 5-fold CV for tuning only), frozen, and evaluated once externally. "
-        "ER+ validation subsets were evaluated using both ER+-retrained (N = 186) and full-cohort frozen pipelines. Exact 95% confidence intervals (CIs) used DeLong's nonparametric estimator [20, 21] alongside 2,000-replicate stratified bootstraps."
+        "In GSE2603 [19], removing 22 MDA-MB-231 cell-line arrays and 17 tumors lacking follow-up yielded 82 primary tumors. "
+        "GEO ('bm event', 'path er status') matched Harrell et al. on all 82 tumors for bone relapse (14 positive, 68 negative) and ER status (46 ER+, 36 ER−), while three non-bone cases (GSM50062, GSM50100, GSM50102) differed on overall relapse (GEO met event = 1 vs. Harrell Any relapse = 0). "
+        "Three pairs showed identical multi-decimal clinical records (age, tumor size, positive and total nodes, ER status, follow-up): B114-T/B95-T (GSM50035/GSM50103), B85-T/B86-T (GSM50086/GSM50087), and B104-T/B105-T (GSM50074/GSM50075; PR differed). "
+        "Across all 3,321 cohort pairs, low-to-moderate correlations (raw r = 0.8834–0.8857; z-score r = 0.1058–0.2164 vs. cohort max 0.5861) and discordant PAM50 subtypes on two pairs (Her2/LumB and LumA/Claudin-low) ruled out array re-hybridization (Supplementary Table S9d). "
+        "To avoid non-independent clinical outcomes from probable bilateral or multifocal tumors, we conservatively excluded the second array of each pair (GSM50103, GSM50087, GSM50075) before z-scoring. "
+        "The deduplicated GSE2603 cohort (N = 79) was tested under GEO relapse-free controls (14 vs. 53), Harrell Any = 0 controls (14 vs. 56), and all non-bone controls (14 vs. 65), alongside alternate-member (N = 79) and un-deduplicated (N = 82) sensitivity runs."
+    )
+    add_body_p(
+        doc,
+        "External validation followed a fixed, non-iterative protocol. Raw MAS5 intensities from GSE12276 and deduplicated GSE2603 (N = 79) were log2(x + 1)-transformed and standardized probe-wise within each cohort (mean 0, SD 1). "
+        "Next, an untrained CD44 score multiplied the within-cohort 8-probe mean z-score by -1 so lower CD44 indicated higher risk (direction fixed from GSE2034). "
+        "Elastic-Net, RF, RBF-SVM, and the single-probe selector (k = 1) were then fit once on primary GSE2034 (N = 248 across 22,277 shared probes; inner 5-fold CV only) and frozen. "
+        "ER+ subsets were scored using both ER+-retrained (N = 186) and full-cohort frozen pipelines, and 95% confidence intervals (CIs) were estimated with DeLong's nonparametric method [20, 21] and 2,000 stratified bootstraps."
     )
 
     # 3. Results
@@ -611,9 +622,9 @@ def build_manuscript(M):
         doc,
         f"Multivariate models stayed below 0.70 ROC-AUC (Table 1; Figure 1A; Supplementary Table S1). "
         f"RF achieved a mean AUC of {rf_auc} (pooled {M['pooled']['RF']}), Elastic-Net {lr_auc} (pooled {M['pooled']['LogReg']}), and RBF-SVM {svm_auc} (pooled {M['pooled']['SVM']}). "
-        f"At 0.50, sensitivity stayed low (RF {rf_sens}; RBF-SVM {svm_sens}). Balanced accuracy spanned 0.585–0.601. "
-        f"In-fold Youden cutoffs t* lifted full-cohort sensitivity to {fc_rf_scal} for RF (t* = {fc_rf_t}), {fc_lr_scal} for Elastic-Net (t* = {fc_lr_t}), "
-        f"and {fc_svm_scal} for RBF-SVM (t* = {fc_svm_t}), while specificity fell to {fc_rf_sp}–{fc_lr_sp} (Supplementary Table S5a). "
+        f"At the 0.50 cutoff, sensitivity remained low for RF ({rf_sens}) and RBF-SVM ({svm_sens}), while balanced accuracy spanned 0.585–0.601. "
+        f"In-fold Youden cutoffs t* lifted RF sensitivity to {fc_rf_scal} (t* = {fc_rf_t}) and Elastic-Net sensitivity to {fc_lr_scal} (t* = {fc_lr_t}). "
+        f"RBF-SVM reached {fc_svm_scal} at t* = {fc_svm_t}, while specificity across architectures ranged from {fc_rf_sp} to {fc_lr_sp} (Supplementary Table S5a). "
         f"A secondary contrast retaining all 217 non-bone controls (N = 286) lowered AUCs to {sec.loc['RF', 'AUC']} (RF), {sec.loc['LogReg', 'AUC']} (Elastic-Net), and {sec.loc['SVM', 'AUC']} (RBF-SVM). "
         f"Across 100 label permutations on seed 42, null AUCs centered near 0.50 (Elastic-Net {null_lr_str}; RF {null_rf_str}; RBF-SVM {null_svm_str}). "
         f"Seed-42 real AUCs exceeded all 100 shuffles for RF ({nl.loc['RF', 'seed42_real_auc']:.3f}; p < 0.01, exact p = {nl.loc['RF', 'empirical_p']:.4f}) and "
@@ -629,7 +640,7 @@ def build_manuscript(M):
         f"It chose a CD44 probe in 9 of 15 training folds (209835_x_at in 7 folds; 212014_x_at in 2). Under the Nadeau–Bengio t-test, RF did not differ "
         f"significantly from the in-fold single probe (mean difference {d_inf}; t = {t_inf}, p = {p_inf}) or Elastic-Net vs. single probe ({d_lr_inf}; t = {t_lr_inf}, p = {p_lr_inf}). "
         f"The literature CD44 mean z-score reached AUC {cd44_auc} and balanced accuracy {cd44_bacc} (RF comparison: t = {t_cd44}, p = {p_cd44}). "
-        f"Neither eight CD44 probes (p = {p_cd44_8}) nor clinical ER plus CD44 (p = {p_er_cd44}) differed significantly from RF. Power stayed limited."
+        f"Neither eight CD44 probes (p = {p_cd44_8}) nor clinical ER plus CD44 (p = {p_er_cd44}) differed significantly from RF, though statistical power across 15 folds remains limited."
     )
 
     add_heading_2(doc, "3.3. ER-positive subgroup analysis and subgroup calibration")
@@ -638,8 +649,9 @@ def build_manuscript(M):
         f"Within ER+ tumors alone (N = 186; 57 bone events, 129 controls; Supplementary Table S5b), all four pipelines were retrained from scratch "
         f"across 15 repeated nested splits (n_train = 148–149, n_test = 37–38). Retrained multivariate AUCs fell to {er_rf} for RF, {er_svm} for RBF-SVM, "
         f"and {er_lr} for Elastic-Net. By contrast, univariate CD44 reached AUC {er_cd44} (balanced accuracy {er_cd44_ba}), with lower expression in bone-relapse "
-        f"cases (mean log2 8.873 vs. 9.437). Under the ER+ Nadeau–Bengio t-test (df = 14; Supplementary Table S3), CD44 exceeded Elastic-Net ({nb_er_lr}) and RBF-SVM ({nb_er_svm}), while its difference over RF was not statistically significant ({nb_er_rf}). Sensitivity rose with tuning. "
-        f"Subgroup cutoffs (mean t* = 0.236–0.368) raised sensitivity from {er_rf_s05} to {er_rf_scal} (RF), {er_lr_s05} to {er_lr_scal} (Elastic-Net), and {er_svm_s05} to {er_svm_scal} (RBF-SVM)."
+        f"cases (mean log2 8.873 vs. 9.437). Under the ER+ Nadeau–Bengio t-test (df = 14; Supplementary Table S3), CD44 exceeded Elastic-Net ({nb_er_lr}) and RBF-SVM ({nb_er_svm}). "
+        f"However, its difference against RF was not statistically significant ({nb_er_rf}). "
+        f"Subgroup cutoffs (mean t* = 0.236–0.368) lifted sensitivity from {er_rf_s05} to {er_rf_scal} (RF) and {er_lr_s05} to {er_lr_scal} (Elastic-Net), while RBF-SVM rose from {er_svm_s05} to {er_svm_scal}."
     )
 
     add_heading_2(doc, "3.4. Feature ranking instability and selection bias")
@@ -647,8 +659,8 @@ def build_manuscript(M):
         doc,
         f"Top-20 RF permutation rankings shifted sharply across random seeds (Figure 1D; Supplementary Tables S4 and S6). "
         f"Pairwise probe overlap was {M['ov_42_123']}/20 (seeds 42 vs. 123; J = {M['j_42_123']}), {M['ov_42_456']}/20 (42 vs. 456; J = {M['j_42_456']}), "
-        f"and {M['ov_123_456']}/20 (123 vs. 456; J = {M['j_123_456']}), yielding a mean overlap of {M['ov_mean']}/20 (J = {M['j_mean']}). "
-        f"Only 209831_x_at (DNASE2) and 203429_s_at (SUCO) persisted in all three top-20 lists. Rankings diverged. Four CD44 probes ranked in the seed-42 TreeSHAP top 20 (Figure 2). "
+        f"and {M['ov_123_456']}/20 (123 vs. 456; J = {M['j_123_456']}). These pairings gave a mean overlap of {M['ov_mean']}/20 (J = {M['j_mean']}). "
+        f"Only 209831_x_at (DNASE2) and 203429_s_at (SUCO) appeared in all three top-20 lists. Four CD44 probes ranked in the seed-42 TreeSHAP top 20 (Figure 2). "
         f"By contrast, osteoprotegerin (TNFRSF11B, 204933_s_at) survived screening in {M['tnf_folds']}/15 folds (mean AUC drop {M['tnf_drop']})."
     )
     add_body_p(
@@ -664,21 +676,19 @@ def build_manuscript(M):
         doc,
         f"When fit on all primary GSE2034 tumors (22,277 shared probes), inner CV selected k = 200 probes for RF, Elastic-Net, and RBF-SVM. "
         f"On both full (N = 248) and ER+ (N = 186) cohorts, the single-probe baseline chose CD44 probe 209835_x_at. "
-        f"On non-overlapping Erasmus MC cohort GSE12276 primary contrasts (102 bone relapses vs. 19 local-only distant-relapse-free controls; Table 3; Figure 3A), "
-        f"frozen RF reached AUC {ext_12p.loc['RF', 'auc_ci_str']}, RBF-SVM reached {ext_12p.loc['SVM', 'auc_ci_str']}, single-probe CD44 reached {ext_12p.loc['InFoldSingle', 'auc_ci_str']}, "
-        f"and untrained CD44 reached {ext_12p.loc['CD44_mean', 'auc_ci_str']}. Elastic-Net dropped to {ext_12p.loc['LogReg', 'auc_ci_str']}. "
-        f"When all 90 non-bone patients served as controls (N = 192; Figure 3B), AUCs compressed to {ext_12s.loc['LogReg', 'auc']:.3f}–{ext_12s.loc['RF', 'auc']:.3f} across all five comparators "
-        f"(RF {ext_12s.loc['RF', 'auc_ci_str']}; single-probe CD44 {ext_12s.loc['InFoldSingle', 'auc_ci_str']})."
+        f"In non-overlapping Erasmus MC GSE12276 primary contrasts (102 bone relapses vs. 19 local-only controls; Table 3; Figure 3A), "
+        f"discrimination partly replicated for frozen RF ({ext_12p.loc['RF', 'auc_ci_str']}), RBF-SVM ({ext_12p.loc['SVM', 'auc_ci_str']}), single-probe CD44 ({ext_12p.loc['InFoldSingle', 'auc_ci_str']}), and untrained CD44 ({ext_12p.loc['CD44_mean', 'auc_ci_str']}). "
+        f"By contrast, Elastic-Net did not replicate ({ext_12p.loc['LogReg', 'auc_ci_str']}, CI spanning 0.50). "
+        f"When all 90 non-bone patients served as controls (N = 192; Figure 3B), AUCs compressed to {ext_12s.loc['LogReg', 'auc']:.3f}–{ext_12s.loc['RF', 'auc']:.3f} across comparators (RF {ext_12s.loc['RF', 'auc_ci_str']}; single-probe CD44 {ext_12s.loc['InFoldSingle', 'auc_ci_str']})."
     )
     add_body_p(
         doc,
-        f"On independent-center cohort GSE2603 (MSK82 primary contrast: 14 bone relapses vs. 55 GEO relapse-free controls), no model replicated (Table 3; Figure 3). "
-        f"Frozen multivariate AUCs were {ext_26p.loc['SVM', 'auc_ci_str']} (RBF-SVM), {ext_26p.loc['LogReg', 'auc_ci_str']} (Elastic-Net), and {ext_26p.loc['RF', 'auc_ci_str']} (RF), "
-        f"while untrained CD44 ({ext_26p.loc['CD44_mean', 'auc_ci_str']}) and single-probe CD44 ({ext_26p.loc['InFoldSingle', 'auc']:.3f} [{ext_26p.loc['InFoldSingle', 'delong_ci_lo']:.3f}–{ext_26p.loc['InFoldSingle', 'delong_ci_hi']:.3f}]) stayed at or below chance. "
-        f"No predictor separated MSKCC cases. "
-        f"Sensitivity runs using Harrell Any = 0 controls ({ext_26h['auc'].min():.3f}–{ext_26h['auc'].max():.3f}) or all 68 non-bone controls ({ext_26s['auc'].min():.3f}–{ext_26s['auc'].max():.3f}) gave nearly identical null results (Supplementary Table S10a). "
-        f"Within GSE12276 ER+ patients (74 vs. 11 controls), full-cohort frozen RF scored {ext_12er_f.loc['RF', 'auc_ci_str']} and CD44 {ext_12er.loc['CD44_mean', 'auc_ci_str']}, while ER+-retrained pipelines scored {ext_12er['auc'].min():.3f}–{ext_12er['auc'].max():.3f}; "
-        f"within GSE2603 ER+ patients (9 vs. 33), all pipelines stayed at {ext_26er['auc'].min():.3f}–{ext_26er_f['auc'].max():.3f} (Supplementary Table S10b)."
+        f"On the deduplicated MSKCC cohort GSE2603 (N = 79; 14 bone relapses vs. 53 GEO relapse-free controls), no model generalized above chance (Table 3; Figure 3). "
+        f"Frozen multivariate AUCs were {ext_26p.loc['SVM', 'auc_ci_str']} for RBF-SVM, {ext_26p.loc['LogReg', 'auc_ci_str']} for Elastic-Net, and {ext_26p.loc['RF', 'auc_ci_str']} for RF. "
+        f"Untrained CD44 ({ext_26p.loc['CD44_mean', 'auc_ci_str']}) and single-probe CD44 ({ext_26p.loc['InFoldSingle', 'auc_ci_str']}) stayed below 0.50 as well. "
+        f"Harrell Any = 0 controls (14 vs. 56; {ext_26h['auc'].min():.3f}–{ext_26h['auc'].max():.3f}), alternate pair selection ({ext_26alt['auc'].min():.3f}–{ext_26alt['auc'].max():.3f}), all 82 arrays ({ext_26_82['auc'].min():.3f}–{ext_26_82['auc'].max():.3f}), and all 65 non-bone controls ({ext_26s['auc'].min():.3f}–{ext_26s['auc'].max():.3f}) gave concordant null results (Table S10a). "
+        f"Within GSE12276 ER+ patients (74 vs. 11), full-cohort frozen RF scored {ext_12er_f.loc['RF', 'auc_ci_str']} and CD44 {ext_12er.loc['CD44_mean', 'auc_ci_str']}, while ER+-retrained pipelines scored {ext_12er['auc'].min():.3f}–{ext_12er['auc'].max():.3f}. "
+        f"Within deduplicated GSE2603 ER+ patients (9 vs. 31), all pipelines remained between {ext_26er['auc'].min():.3f} and {ext_26er_f['auc'].max():.3f} (Supplementary Table S10b)."
     )
 
     # 4. Discussion (Stage D updates + Stage D.3 "may reflect")
@@ -686,48 +696,47 @@ def build_manuscript(M):
     add_body_p(
         doc,
         f"GSE2034 bulk transcriptomics holds real but limited signal (permutation p <= 0.020; AUC {svm_auc_m}–{rf_auc_m}; Table 1). "
-        f"Osteotropic spread depends on marrow-niche survival and dormancy exit [1, 22]. Whole biopsies average epithelium and stroma. Signal dilutes. "
+        f"Osteotropic spread depends on marrow-niche survival and dormancy exit [1, 22], and because whole-tumor biopsies average epithelial, immune, and stromal compartments, rare bone-tropic transcripts are attenuated in bulk RNA. "
         f"At 1:2.6 case-control imbalance, the 0.50 cutoff pinned RF sensitivity at {fc_rf_s05_m}, whereas in-fold Youden calibration lifted sensitivity to {fc_sens_range} (t* = {fc_t_range}; Supplementary Table S5a) and reduced specificity to {fc_rf_sp}–{fc_lr_sp}."
     )
     add_body_p(
         doc,
-        f"Under the Nadeau–Bengio test, 22,283-probe models did not differ significantly from single-gene baselines (p = {p_inf} and p = {p_cd44}; Table 2). "
-        f"Statistical power was low. In-fold selection picked CD44 in 9/15 splits (60%). Preclinical studies link CD44+CD24−/low tumor-initiating cells [23] and CD44-driven hyaluronan production to bone metastasis [24]. "
+        f"Under the Nadeau–Bengio test, 22,283-probe models did not differ significantly from single-gene baselines across 15 folds (p = {p_inf} and p = {p_cd44}; Table 2), though statistical power remains limited. "
+        f"In-fold selection picked CD44 in 9 of 15 splits (60%), and preclinical studies link CD44+CD24−/low tumor-initiating cells [23] and CD44-driven hyaluronan production to bone metastasis [24]. "
         f"In our SHAP and subgroup results, lower bulk CD44 expression tracked higher bone relapse risk in all GSE2034 patients and in ER+ disease (AUC {er_cd44}). "
-        f"Because this inverse pattern persisted within ER+ tumors, ER subtype confounding is unlikely to fully explain it. "
-        f"Standard 3' probes sum CD44s and CD44v splice isoforms across compartments. Cell fractions mix. Because ER+ pipelines were retrained from scratch on fewer patients (N = 186; 57 events), "
+        f"Because this inverse pattern persisted within ER+ tumors, ER subtype confounding is unlikely to fully explain it; instead, standard 3' probes aggregate CD44s and CD44v splice isoforms across mixed tumor and stromal cell populations. "
+        f"Because ER+ pipelines were retrained from scratch on fewer patients (N = 186; 57 events), "
         f"their lower multivariate AUCs ({er_min}–{er_max}) may reflect both reduced training sample size and the removal of luminal-basal expression differences."
     )
     add_body_p(
         doc,
         f"Feature rankings shifted sharply across splits, with {M['div_pct']} of top-20 RF probes turning over between seeds (J = {M['j_mean']}). "
         f"Ein-Dor et al. [10] explained this instability: when sample sizes sit near 250, many transcripts share narrow correlation margins, so resampling reorders ranks. "
-        f"Global screening of 50 to 200 probes before cross-validation produced AUCs of {lk50_min}–{lk200_max} on real data and up to {nk_max} on Gaussian noise [7–9]; "
-        f"this leakage behavior explains why pooled meta-analyses with pre-split gene filtering report AUCs exceeding 0.85–0.92 [4]. Variance masqueraded as signal."
+        f"Global screening of 50 to 200 probes before cross-validation yielded AUCs of {lk50_min}–{lk200_max} on real data and up to {nk_max} on Gaussian noise [7–9]. "
+        f"This leakage behavior may partly explain why a pooled meta-analysis using pre-split gene filtering reported AUCs of 0.858–0.921 [4]."
     )
     add_body_p(
         doc,
-        f"External validation confirmed both the boundaries of single-center replication and the cross-cohort difficulty reported by Zhou and Liu [5]. "
+        f"External validation confirmed both the boundaries of single-center generalization and the cross-cohort difficulty reported by Zhou and Liu (Table 3 of [5]). "
         f"Although raw GEO metadata for GSE12276 pooled non-brain metastases under an 'other' label, Harrell et al. [11] curated site-specific relapse indicators across cohorts. "
         f"Our duplicate audit verified that Harrell's EMC192 set excluded all 11 patients shared with GSE2034. "
-        f"In that non-overlapping cohort, frozen RF ({ext_12p.loc['RF', 'auc']:.3f}) and single-probe CD44 ({ext_12p.loc['InFoldSingle', 'auc']:.3f}) replicated primary GSE2034 discrimination. "
-        f"When all 71 non-bone distant metastases joined the controls, AUCs fell to {ext_12s.loc['LogReg', 'auc']:.3f}–{ext_12s.loc['RF', 'auc']:.3f}. That matches Zhou and Liu's independent GSE2034 AUC of 0.61 [5]. "
-        f"In independent-center MSKCC cohort GSE2603, neither 200-probe models ({ext_26p.loc['RF', 'auc']:.3f}–{ext_26p.loc['SVM', 'auc']:.3f}) nor CD44 ({ext_26p.loc['CD44_mean', 'auc']:.3f}) exceeded chance. MSKCC replication failed. "
-        f"Three limitations constrain interpretation. First, all 19 distant-relapse-free controls in EMC192 experienced local recurrences rather than remaining event-free, and both cohorts originate from the same institution as GSE2034. "
-        f"Second, GSE2603 contains only 14 bone relapses. Wide CIs spanning chance (0.20–0.75) preclude strong conclusions from that cohort alone. "
-        f"Third, compute cost restricted 100-permutation null runs to seed 42, and our audit evaluated binary endpoints rather than competing-risk survival models."
+        f"In that same-institution Erasmus MC cohort, discrimination partly replicated for frozen RF ({ext_12p.loc['RF', 'auc']:.3f}) and single-probe CD44 ({ext_12p.loc['InFoldSingle', 'auc']:.3f}) against local-recurrence controls, whereas Elastic-Net did not replicate ({ext_12p.loc['LogReg', 'auc']:.3f}, CI spanning 0.50). "
+        f"When 71 non-bone distant metastases joined the control pool, AUCs compressed to {ext_12s.loc['LogReg', 'auc']:.3f}–{ext_12s.loc['RF', 'auc']:.3f}, near Zhou and Liu's independent GSE2034 AUC of 0.61 under the same control definition [5]. "
+        f"In the deduplicated independent-center MSKCC cohort GSE2603 (N = 79), neither 200-probe models ({ext_26p.loc['RF', 'auc']:.3f}–{ext_26p.loc['SVM', 'auc']:.3f}) nor CD44 ({ext_26p.loc['CD44_mean', 'auc']:.3f}) exceeded chance. "
+        f"These findings are subject to four methodological limitations. First, all 19 distant-relapse-free controls in EMC192 experienced local recurrences rather than remaining disease-free, and GSE12276 comes from Erasmus MC (same center as GSE2034) rather than an independent center like MSKCC. "
+        f"Second, cohort risk profiles differ: GSE2034 comprises untreated, node-negative tumors, whereas 51 of 79 deduplicated GSE2603 tumors (64.6%) were node-positive and a subset received systemic therapy, which may contribute to cross-cohort differences. "
+        f"Third, GSE2603 includes only 14 bone relapses, so wide CIs spanning chance (0.19–0.70) preclude firm conclusions from that cohort alone. "
+        f"Fourth, compute cost restricted 100-permutation null runs to seed 42, and our audit evaluated binary endpoints rather than competing-risk survival models."
     )
 
     # 5. Conclusion
     add_heading_1(doc, "5. Conclusion")
     add_body_p(
         doc,
-        f"On GSE2034, 22,283-probe classifiers gave bone relapse discrimination (AUC {svm_auc_m}–{rf_auc_m}) that did not differ significantly from an in-fold single probe (p = {p_inf}) "
-        f"or CD44 (p = {p_cd44}). Top-20 probe lists changed across seeds (mean Jaccard {M['j_mean']}). Rankings lacked stability. "
-        f"Un-nested screening inflated real AUCs to {lk_min}–{lk_max} and pure noise to {nk_min}–{nk_max}, whereas frozen GSE2034 models replicated in non-overlapping Erasmus MC tumors "
-        f"(RF {ext_12p.loc['RF', 'auc']:.3f}; CD44 {ext_12p.loc['CD44_mean', 'auc']:.3f}) yet failed on MSKCC GSE2603 ({ext_26p.loc['CD44_mean', 'auc']:.3f}–{ext_26p.loc['SVM', 'auc']:.3f}). "
-        f"Multi-gene claims need proof. Reproducible classifiers must keep feature selection in-fold, audit multi-seed stability, "
-        f"benchmark against single-gene baselines, and verify external generalization across independent clinical centers."
+        f"On GSE2034, 22,283-probe classifiers achieved bone relapse discrimination (AUC {svm_auc_m}–{rf_auc_m}) that did not differ significantly from an in-fold single probe (p = {p_inf}) or CD44 (p = {p_cd44}). "
+        f"Top-20 probe rankings shifted across seeds (mean Jaccard {M['j_mean']}), and un-nested screening inflated real AUCs to {lk_min}–{lk_max} and pure noise to {nk_min}–{nk_max}. "
+        f"Frozen GSE2034 models only partly replicated in same-institution Erasmus MC tumors with local-recurrence controls (RF {ext_12p.loc['RF', 'auc']:.3f}; CD44 {ext_12p.loc['CD44_mean', 'auc']:.3f}; Elastic-Net {ext_12p.loc['LogReg', 'auc']:.3f}) and failed to exceed chance in deduplicated MSKCC GSE2603 ({ext_26p.loc['InFoldSingle', 'auc']:.3f}–{ext_26p.loc['SVM', 'auc']:.3f}). "
+        f"Accordingly, reproducible transcriptomic classifiers must keep feature selection strictly in-fold, audit multi-seed stability, benchmark against single-gene baselines, and demonstrate external generalization across independent clinical centers."
     )
 
     # CBM Back-Matter Sections (Elsevier Guide for Authors order)
@@ -819,9 +828,9 @@ def build_manuscript(M):
     )
     add_body_p(
         doc,
-        "Figure 3. External validation of frozen GSE2034 pipelines and no-training CD44 baseline across non-overlapping GSE12276 (EMC192) and GSE2603 (MSK82) cohorts. "
-        "(A) Primary contrast (bone relapse vs. distant-relapse-free controls) comparing GSE2034 15-fold nested cross-validation (squares, mean ± 1 SD) with frozen external validation on GSE12276 (102 bone vs. 19 local-only controls) and GSE2603 (14 bone vs. 55 GEO relapse-free controls; circles show point ROC-AUC and whiskers show 95% DeLong CIs). "
-        "(B) Secondary all-control contrasts (bone vs. all non-bone controls in GSE12276 N = 192 and GSE2603 N = 82, plotted against Zhou and Liu [5] independent GSE2034 benchmark AUC = 0.61) and GSE12276 ER+ primary validation (74 vs. 11 controls)."
+        "Figure 3. External validation of frozen GSE2034 pipelines and no-training CD44 baseline across non-overlapping GSE12276 (EMC192) and deduplicated GSE2603 (N = 79) cohorts. "
+        "(A) Primary contrast (bone relapse vs. distant-relapse-free controls) comparing GSE2034 15-fold nested cross-validation (squares, mean ± 1 SD) with frozen external validation on GSE12276 (102 bone vs. 19 local-only controls) and deduplicated GSE2603 (14 bone vs. 53 GEO relapse-free controls; circles show point ROC-AUC and whiskers show 95% DeLong CIs). "
+        "(B) Secondary all-control contrasts (bone vs. all non-bone controls in GSE12276 N = 192 and deduplicated GSE2603 N = 79) and GSE12276 ER+ primary validation (74 vs. 11 controls)."
     )
 
     # Separate Page: Table 1
@@ -911,7 +920,7 @@ def build_manuscript(M):
     p_t3 = doc.add_paragraph()
     r_t3 = p_t3.add_run(
         "Table 3. External validation ROC-AUC (95% DeLong CI) of frozen GSE2034 models and the untrained CD44 baseline "
-        "in non-overlapping GSE12276 (EMC192) and GSE2603 (MSK82) cohorts."
+        "in non-overlapping GSE12276 (EMC192) and deduplicated GSE2603 (N = 79) cohorts."
     )
     r_t3.bold = True
     apply_text_styling(p_t3, font_size=12, line_spacing=2.0, space_after=6, align=WD_ALIGN_PARAGRAPH.LEFT)
@@ -927,8 +936,8 @@ def build_manuscript(M):
         "Model / Baseline",
         "GSE12276 Primary\n(102 vs. 19 local)",
         "GSE12276 Secondary\n(102 vs. 90 non-bone)",
-        "GSE2603 Primary\n(14 vs. 55 GEO RF)",
-        "GSE2603 Secondary\n(14 vs. 68 non-bone)",
+        "GSE2603 Primary\n(14 vs. 53 GEO RF)",
+        "GSE2603 Secondary\n(14 vs. 65 non-bone)",
     ]]
     for mk, lbl in t3_models:
         t3_data.append([
@@ -957,7 +966,7 @@ def build_manuscript(M):
         f"Note: Pipelines were fit once on primary GSE2034 (N = 248 across 22,277 shared GPL96/GPL570 probes), frozen, and scored once after within-cohort probe standardization. "
         f"CD44 mean z-score uses fixed GSE2034 direction (lower expression = higher risk) without training. "
         f"GSE12276 (EMC192) contains zero patients shared with GSE2034 (11 duplicate Erasmus MC samples verified removed); all 19 distant-relapse-free controls carry local-only recurrence annotations in GEO. "
-        f"GSE2603 primary sensitivity using Harrell Any = 0 controls (14 vs. 58) yielded {ext_26h['auc'].min():.3f}–{ext_26h['auc'].max():.3f}. "
+        f"GSE2603 primary analyses exclude three clinically duplicate arrays (N = 79 unique patients; 51 of 79 LN+); sensitivity runs using Harrell Any = 0 controls (14 vs. 56; {ext_26h['auc'].min():.3f}–{ext_26h['auc'].max():.3f}), retaining alternate pair members ({ext_26alt['auc'].min():.3f}–{ext_26alt['auc'].max():.3f}), or retaining all 82 arrays ({ext_26_82['auc'].min():.3f}–{ext_26_82['auc'].max():.3f}) yielded concordant null results. "
         f"Bootstrap 95% CIs and ER+ subset results appear in Supplementary Table S10."
     )
     r_n3.italic = True
@@ -990,7 +999,7 @@ def build_manuscript(M):
     p_f3 = doc.add_paragraph()
     r_f3 = p_f3.add_run(
         "Figure 3. External validation of frozen GSE2034 pipelines and no-training CD44 baseline "
-        "across non-overlapping GSE12276 (EMC192) and GSE2603 (MSK82) cohorts."
+        "across non-overlapping GSE12276 (EMC192) and deduplicated GSE2603 (N = 79) cohorts."
     )
     r_f3.bold = True
     apply_text_styling(p_f3, font_size=12, line_spacing=2.0, space_after=12, align=WD_ALIGN_PARAGRAPH.LEFT)
@@ -1134,8 +1143,8 @@ def build_highlights_doc():
     bullets = [
         "Nested CV on GSE2034 yields 0.665-0.695 AUCs, comparable to single-gene CD44.",
         "Un-nested screening inflates real AUCs (0.787-0.847) and noise (0.947-0.988).",
-        "Frozen GSE2034 models replicate on Erasmus MC GSE12276 (RF AUC 0.701, CD44 0.686).",
-        "No frozen model or CD44 generalizes to MSKCC GSE2603 (AUCs 0.406-0.564).",
+        "RF and CD44 partly replicated in same-center GSE12276 (19 local controls).",
+        "On independent MSKCC GSE2603 (N=79), all models spanned chance (0.352-0.546).",
     ]
     for b in bullets:
         assert len(b) <= 85, f"Highlight exceeds 85 chars ({len(b)}): {b}"
@@ -1168,8 +1177,8 @@ def write_traceability_summary(M):
     ext_df = M["ext"]
     ext_12p = ext_df[ext_df["eval_label"] == "GSE12276 (EMC192) Primary [local-only controls]"].set_index("model_key")
     ext_12s = ext_df[ext_df["eval_label"] == "GSE12276 (EMC192) Secondary [bone vs all non-bone]"].set_index("model_key")
-    ext_26p = ext_df[ext_df["eval_label"] == "GSE2603 (MSK82) Primary [GEO relapse-free]"].set_index("model_key")
-    ext_26s = ext_df[ext_df["eval_label"] == "GSE2603 (MSK82) Secondary [bone vs all non-bone]"].set_index("model_key")
+    ext_26p = ext_df[ext_df["eval_label"] == "GSE2603 (MSK79 deduplicated) Primary [GEO relapse-free]"].set_index("model_key")
+    ext_26s = ext_df[ext_df["eval_label"] == "GSE2603 (MSK79 deduplicated) Secondary [bone vs all non-bone]"].set_index("model_key")
 
     lk_noise = lk[lk["dataset"] == "Synthetic Gaussian noise N(0, 1)"].set_index("protocol")
 
@@ -1206,7 +1215,7 @@ def write_traceability_summary(M):
     ga_line = ""
     if ga_path.exists():
         wg, hg = Image.open(ga_path).size
-        ga_line = f"\n* **Graphical Abstract (`graphical_abstract.png`, 300 dpi):** Rendered by `generate_graphical_abstract.py` directly from saved discovery, leakage, stability, ER+ subgroup, and external validation CSVs (`{wg} × {hg}` px landscape)."
+        ga_line = f"\n* **Graphical Abstract (`graphical_abstract.png`, 310 dpi):** Rendered by `generate_graphical_abstract.py` directly from saved discovery, leakage, stability, ER+ subgroup, and external validation CSVs (`{wg} × {hg}` px landscape)."
 
     md = f"""# Traceability and Verification Summary for Submission
 **Project:** Microarray-Based Breast Cancer Bone Metastasis Prediction Audit (GSE2034 discovery; GSE12276 & GSE2603 external validation)  
@@ -1251,7 +1260,7 @@ Every number, figure panel, and table cell in `{MANUSCRIPT_FILENAME}` and `Suppl
 
 ### Table 3: External Validation (`external_validation_results.csv` & `external_validation_predictions.csv`)
 
-| Model / Baseline | GSE12276 Primary (`102 vs 19`) | GSE12276 Secondary (`102 vs 90`) | GSE2603 Primary (`14 vs 55`) | GSE2603 Secondary (`14 vs 68`) |
+| Model / Baseline | GSE12276 Primary (`102 vs 19`) | GSE12276 Secondary (`102 vs 90`) | GSE2603 Primary (`14 vs 53`) | GSE2603 Secondary (`14 vs 65`) |
 |---|---|---|---|---|
 {t3_rows_md}
 
@@ -1270,8 +1279,8 @@ Every number, figure panel, and table cell in `{MANUSCRIPT_FILENAME}` and `Suppl
 | **Table S6** (Cross-seed Jaccard stability) | `importance_stability_RF.csv` | Shared: `{M['ov_42_123']}/20`, `{M['ov_42_456']}/20`, `{M['ov_123_456']}/20`; Mean `J = {M['j_mean']}` |
 | **Table S7** (Real leakage & 10-draw noise) | `leakage_and_noise_benchmark.csv` | In-fold noise (10 draws): `{lk_noise.loc['Strict in-fold screening (10 noise draws)', 'logreg_str']}` / `{lk_noise.loc['Strict in-fold screening (10 noise draws)', 'rf_str']}` / `{lk_noise.loc['Strict in-fold screening (10 noise draws)', 'svm_str']}`; Global noise k=50: `{lk_noise.loc['Global un-nested screening (k = 50)', 'logreg_str']}` / `{lk_noise.loc['Global un-nested screening (k = 50)', 'rf_str']}` / `{lk_noise.loc['Global un-nested screening (k = 50)', 'svm_str']}` |
 | **Table S8** (27-item TRIPOD+AI checklist) | `Supplementary_Tables.docx` | Complete 27-item reporting checklist (Collins et al., BMJ 2024;385:e078378) |
-| **Table S9a–c** (Harrell 855-tumor audit, EMC overlap, GSE2603 check) | `stage_a_harrell_cohort_counts.csv`, `stage_a_emc_overlap_verified.csv`, `stage_a_gse2603_crosscheck.csv` | 0 overlap in `EMC192` (`11` duplicates removed); `82/82` `bm event` & `ER` match in `MSK82` (`3` `Any relapse` diffs) |
-| **Table S10a–b** (Full external validation matrix + ER+) | `external_validation_results.csv` & `external_validation_frozen_model_specs.csv` | All 11 external slices (`DeLong` & `bootstrap` 95% CIs across Primary, Secondary, Harrell `Any=0`, and ER+) |
+| **Table S9a–d** (Harrell 855-tumor audit, EMC overlap, GSE2603 check & duplicate audit) | `stage_a_harrell_cohort_counts.csv`, `stage_a_emc_overlap_verified.csv`, `stage_a_gse2603_crosscheck.csv`, `stage_a_gse2603_duplicate_audit.csv` | 0 overlap in `EMC192` (`11` duplicates removed); `82/82` `bm event` & `ER` match in `MSK82` (`3` `Any relapse` diffs); `82 -> 79` clinical pair deduplication |
+| **Table S10a–b** (Full external validation matrix + ER+) | `external_validation_results.csv` & `external_validation_frozen_model_specs.csv` | All 13 external slices (`DeLong` & `bootstrap` 95% CIs across Primary, Secondary, Harrell `Any=0`, `MSK79 alt-keep`, `MSK82`, and ER+) |
 | **Secondary $N=286$ sensitivity** | `results_table_secondary.csv` | RF `{M['sec'].loc['RF', 'AUC']}`, Elastic-Net `{M['sec'].loc['LogReg', 'AUC']}`, RBF-SVM `{M['sec'].loc['SVM', 'AUC']}` |
 """
     out_p = BASE_DIR / "TRACEABILITY_SUMMARY.md"

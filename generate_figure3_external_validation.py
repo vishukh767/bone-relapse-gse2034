@@ -62,7 +62,7 @@ def main():
     # Panel A: Primary Contrast (Bone relapse vs. Distant relapse-free)
     groups_a = [
         ("GSE12276 Primary\n(n = 102 vs. 19 local)", df_ext[df_ext["eval_label"] == "GSE12276 (EMC192) Primary [local-only controls]"].set_index("model_key")),
-        ("GSE2603 Primary\n(n = 14 vs. 55 GEO)", df_ext[df_ext["eval_label"] == "GSE2603 (MSK82) Primary [GEO relapse-free]"].set_index("model_key")),
+        ("GSE2603 Primary\n(n = 14 vs. 53 GEO)", df_ext[df_ext["eval_label"] == "GSE2603 (MSK79 deduplicated) Primary [GEO relapse-free]"].set_index("model_key")),
     ]
 
     def parse_mean_sd(val_str):
@@ -134,14 +134,11 @@ def main():
 
     groups_b = [
         ("GSE12276 Secondary\n(n = 102 vs. 90 non-bone)", df_ext[df_ext["eval_label"] == "GSE12276 (EMC192) Secondary [bone vs all non-bone]"].set_index("model_key")),
-        ("GSE2603 Secondary\n(n = 14 vs. 68 non-bone)", df_ext[df_ext["eval_label"] == "GSE2603 (MSK82) Secondary [bone vs all non-bone]"].set_index("model_key")),
+        ("GSE2603 Secondary\n(n = 14 vs. 65 non-bone)", df_ext[df_ext["eval_label"] == "GSE2603 (MSK79 deduplicated) Secondary [bone vs all non-bone]"].set_index("model_key")),
         ("GSE12276 ER+ Primary\n(n = 74 vs. 11 local)", df_ext[df_ext["eval_label"] == "GSE12276 (EMC192) ER+ Primary [ER+-trained frozen]"].set_index("model_key")),
     ]
     _, _, gb_b, _ = plot_groups(ax_b, groups_b, include_internal=False)
     ax_b.axvline(0.50, color="#666666", lw=1.0, ls="--", zorder=2)
-    ax_b.axvline(0.61, color="#888888", lw=1.0, ls=":", zorder=2)
-    ax_b.text(0.61, -0.78, "Zhou & Liu (0.61)", fontsize=7.8, color="#444444", va="center", ha="center",
-              bbox=dict(boxstyle="round,pad=0.15", facecolor="white", edgecolor="none"))
     ax_b.set_xlim(-0.22, 1.18)
     ax_b.set_xticks([0.2, 0.4, 0.6, 0.8, 1.0])
     ax_b.set_xlabel("ROC-AUC (95% DeLong CI)", fontsize=9.8)

@@ -24,15 +24,16 @@ All microarray matrices and clinical metadata analyzed in this study are publicl
    - **Primary contrast ($N = 248$):** 69 bone relapses vs. 179 distant relapse-free controls (using `!Sample_characteristics_ch1 = bone relapses: 1/0`, correcting the GEO web summary label `"Brain relapses"` which lists 10 events).
    - **Secondary sensitivity cohort ($N = 286$):** 69 bone relapses vs. 217 non-bone controls.
    - **ER-positive subgroup ($N = 186$):** 57 bone relapses vs. 129 relapse-free controls.
-2. **External Validation Cohort 1 — GSE12276 / EMC192** (Bos et al., *Nature* 2009; Affymetrix HG-U133 Plus 2.0 / GPL570, $N = 204$ GEO arrays -> **$N = 192$** non-overlapping tumors in Harrell et al. Supplemental Table 3):  
+2. **External Validation Cohort 1 — GSE12276 / EMC192** (Bos et al., *Nature* 2009; Affymetrix HG-U133 Plus 2.0 / GPL570, $N = 204$ GEO arrays -> **$N = 192$** non-overlapping tumors in Harrell et al.; referenced as *Supplemental Table 2* in text and stored on worksheet `Supplemental Table 3` of their workbook):  
    [https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE12276](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE12276)
-   - Raw GEO metadata pools non-brain distant metastases into `"other"`, whereas Harrell et al. compile organ-specific first/distant relapse (`102` bone, `71` other-site distant, `19` distant-relapse-free `Any relapse = 0`—all 19 annotated as `local` in GEO; ER status: `116 ER+`, `73 ER−`, `3 missing`).
+   - Raw GEO metadata pools non-brain distant metastases into `"other"` and omits nodal status, whereas Harrell et al. compile organ-specific first/distant relapse (`102` bone, `71` other-site distant, `19` distant-relapse-free `Any relapse = 0`—all 19 annotated as `local` in GEO; ER status: `116 ER+`, `73 ER−`, `3 missing`; `192/192` coded `LN status = 0`).
    - Three-way duplicate audit (`check_emc_overlap.py`: CEL filename normalization stripping `JA-`, exact survival months, rank-1 cross-platform expression correlation across `22,277` shared probes) identified **11 overlapping Erasmus MC patients** in raw GEO `GSE12276` (`r_z = 0.384–0.540`); Harrell et al. had already removed all 11 duplicates plus `GSM308390`, leaving **0 residual patient overlap** in `EMC192`.
-3. **External Validation Cohort 2 — GSE2603 / MSK82** (Minn et al., *Nature* 2005; Affymetrix HG-U133A / GPL96, **82** primary tumors after excluding 22 MDA-MB-231 cell-line samples and 17 tumors lacking follow-up):  
+3. **External Validation Cohort 2 — GSE2603 / MSK79 (Deduplicated)** (Minn et al., *Nature* 2005; Affymetrix HG-U133A / GPL96, **82** primary tumors after excluding 22 MDA-MB-231 cell-line samples and 17 tumors lacking follow-up, reduced to **$N = 79$ unique patients** after deduplication):  
    [https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE2603](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE2603)
    - Cross-check (`stage_a_gse2603_crosscheck.csv`): **82/82 (100%)** match between GEO (`bm event`, `path er status`) and Harrell et al. on bone relapse (`14` positive, `68` negative) and ER status (`46 ER+`, `36 ER−`), with 3 non-bone/non-lung discrepancies on overall relapse (`GSM50062`, `GSM50100`, `GSM50102`: GEO `met event = 1` vs. Harrell `Any relapse = 0`).
-4. **Harrell Supplemental Table 3 Cohort Counts ($N = 855$ total; `stage_a_harrell_cohort_counts.csv`):**  
-   `EMC192 = 192` (`102` bone, `71` other, `19` `Any=0`), `EMC286 = 286` (`69` bone, `26` other, `191` `Any=0`), `MSK82 = 82` (`14` bone, `10` other, `58` `Any=0`), `NKI295 = 295` (`53` bone, `31` other, `211` `Any=0`; omitted to keep single-platform Affymetrix GPL96/GPL570 probe identity across `22,277` shared probes with zero missing values).
+   - Duplicate clinical pair audit (`stage_a_gse2603_duplicate_audit.csv`): Three pairs (`GSM50035`/`GSM50103`, `GSM50086`/`GSM50087`, `GSM50074`/`GSM50075`) had identical clinical profiles (`raw_r = 0.8834–0.8857`, `z_r = 0.1058–0.2164`, discordant subtypes on two pairs); one array per pair (`GSM50103`, `GSM50087`, `GSM50075`) was excluded prior to z-scoring, yielding **$N = 79$ unique primary patients** (`51/79` [64.6%] node-positive vs. `54/82` [65.9%] prior to deduplication).
+4. **Harrell Workbook Cohort Counts ($N = 855$ total; `stage_a_harrell_cohort_counts.csv`):**  
+   `EMC192 = 192` (`102` bone, `71` other, `19` `Any=0`; `192` LN−), `EMC286 = 286` (`69` bone, `26` other, `191` `Any=0` vs. `179` GEO relapse-free controls; `286` LN−), `MSK82 = 82` (`14` bone, `10` other, `58` `Any=0`; `28` LN− / `54` LN+), `NKI295 = 295` (`53` bone, `31` other, `211` `Any=0`; omitted to keep single-platform Affymetrix GPL96/GPL570 probe identity across `22,277` shared probes).
 
 ### Regenerating `expr.tsv` from NCBI GEO
 
@@ -77,16 +78,16 @@ All numbers below trace 1-to-1 to CSV outputs generated inside this repository (
 
 ### 3. Frozen External Validation (Stage B; `22,277` Shared Affymetrix Probes, Zero Overlap)
 
-| Model / Baseline | GSE12276 Primary (`102 vs 19`) | GSE12276 Secondary (`102 vs 90`) | GSE2603 Primary (`14 vs 55`) | GSE2603 Secondary (`14 vs 68`) |
+| Model / Baseline | GSE12276 Primary (`102 vs 19`) | GSE12276 Secondary (`102 vs 90`) | GSE2603 Primary (`14 vs 53`) | GSE2603 Secondary (`14 vs 65`) |
 |---|---|---|---|---|
-| **CD44 mean z-score (no training)** | 0.686 (0.542–0.829) | 0.594 (0.513–0.675) | 0.406 (0.237–0.576) | 0.447 (0.278–0.616) |
-| **Single-probe [CD44 (`209835_x_at`)]** | 0.698 (0.554–0.842) | 0.606 (0.526–0.686) | 0.370 (0.205–0.535) | 0.404 (0.241–0.568) |
-| **Random Forest (`k = 200`, frozen)** | 0.701 (0.586–0.817) | 0.614 (0.535–0.694) | 0.532 (0.379–0.686) | 0.517 (0.364–0.669) |
-| **Elastic-Net LogReg (`k = 200`, frozen)** | 0.591 (0.449–0.733) | 0.563 (0.481–0.644) | 0.540 (0.382–0.699) | 0.518 (0.362–0.674) |
-| **RBF-SVM (`k = 200`, frozen)** | 0.669 (0.545–0.793) | 0.607 (0.527–0.686) | 0.564 (0.412–0.715) | 0.557 (0.406–0.708) |
+| **CD44 mean z-score (no training)** | 0.686 (0.542–0.829) | 0.594 (0.513–0.675) | 0.394 (0.225–0.562) | 0.432 (0.263–0.601) |
+| **Single-probe [CD44 (`209835_x_at`)]** | 0.698 (0.554–0.842) | 0.606 (0.526–0.686) | 0.352 (0.186–0.517) | 0.382 (0.216–0.548) |
+| **Random Forest (`k = 200`, frozen)** | 0.701 (0.586–0.817) | 0.614 (0.535–0.694) | 0.511 (0.351–0.670) | 0.500 (0.342–0.658) |
+| **Elastic-Net LogReg (`k = 200`, frozen)** | 0.591 (0.449–0.733) | 0.563 (0.481–0.644) | 0.527 (0.366–0.688) | 0.512 (0.353–0.671) |
+| **RBF-SVM (`k = 200`, frozen)** | 0.669 (0.545–0.793) | 0.607 (0.527–0.686) | 0.546 (0.390–0.701) | 0.541 (0.386–0.695) |
 
-- **Benchmark positioning (Stage C):** Zhou and Liu (*BMC Cancer* 2014;14:618) trained DPBM across pooled external cohorts (`GSE12276`, `GSE2603`, `NKI295`) and reported **AUC = 0.61** on independent `GSE2034` (`SVM = 0.60`). Albaradei et al. (*Front. Genet.* 2021;12:771092) screened DEGs via ImaGEO across 5 pooled cohorts (`370` tumors) prior to an 80/20 split, reporting **92.11%** internal and **85.78%** TCGA AUCs.
-- **ER+ subgroup validation (`Table S10b`):** Within `GSE12276` ER+ primary patients (`74 vs 11`), full-cohort frozen RF scored `0.683 (0.525–0.841)` and untrained CD44 scored `0.612 (0.394–0.830)`, while ER+-retrained frozen pipelines scored `0.459–0.630`; within `GSE2603` ER+ primary patients (`9 vs 33`), all ER+-trained (`0.404–0.519`) and full-cohort (`0.431–0.549`) comparators stayed near chance.
+- **Benchmark positioning (Stage C):** Zhou and Liu (*BMC Cancer* 2014;14:618; Table 3) trained DPBM across pooled external cohorts (`GSE12276`, `GSE2603`, `NKI295`) and reported **AUC = 0.61** on independent `GSE2034` (`SVM = 0.60`). Albaradei et al. (*Front. Genet.* 2021;12:771092) screened DEGs via ImaGEO across 5 pooled cohorts (`370` tumors) prior to an 80/20 split, reporting **92.11%** internal and **85.78%** TCGA AUCs.
+- **ER+ subgroup validation (`Table S10b`):** Within `GSE12276` ER+ primary patients (`74 vs 11`), full-cohort frozen RF scored `0.683 (0.525–0.841)` and untrained CD44 scored `0.612 (0.394–0.830)`, while ER+-retrained frozen pipelines scored `0.459–0.630`; within deduplicated `GSE2603` ER+ primary patients (`9 vs 31`), all ER+-trained (`0.369–0.491`) and full-cohort (`0.369–0.527`) comparators stayed near chance.
 
 ### 4. ER+ Subgroup ($N = 186$), Leakage Benchmark & Cross-Seed Feature Stability
 
@@ -134,14 +135,14 @@ python verify_submission_package.py
   - `Title_Page.docx` — Title page, authors, affiliations, and mandatory CBM declarations
   - `Highlights.docx` — Four manuscript highlights (each <= 85 characters including spaces)
   - `graphical_abstract.png` — 310-dpi landscape Graphical Abstract (`3255 × 1302` px)
-  - `Supplementary_Tables.docx` — Supplementary Tables S1–S10 (14 tables including the 27-item TRIPOD+AI checklist, Stage A audits, and Stage B full external validation matrix)
+  - `Supplementary_Tables.docx` — Supplementary Tables S1–S10 (15 tables including the 27-item TRIPOD+AI checklist, Stage A audits incl. S9d GSE2603 deduplication, and Stage B full external validation matrix)
 - **Figures & Audit Reports:**
   - `figure1_composite_revised.png`, `extracted_figure_2.png`, `figure3_external_validation.png`, `graphical_abstract.png`, `figure_1a_empirical_roc.png`
   - `GSE12276_feasibility_report.md`, `TRACEABILITY_SUMMARY.md`
 - **Pipeline, Validation & Build Scripts:**
   - `run_pipeline.py`, `run_infold_baseline_and_ttest.py`, `run_er_positive_and_threshold_calibration.py`, `compute_er_positive_nadeau_bengio.py`, `run_full_traceability_suite.py`, `run_external_validation.py`, `generate_oof_and_empirical_roc.py`, `plot_roc_empirical.py`, `generate_revised_figure1.py`, `generate_figure3_external_validation.py`, `generate_graphical_abstract.py`, `shap_analysis.py`, `null_rf_svm.py`, `test_noise_leakage.py`, `extra_analyses.py`, `parse_gse12276.py`, `check_emc_overlap.py`, `check_gsm_details.py`, `check_probe_overlap.py`, `cbm_helpers.py`, `build_cbm_submission.py`, `build_supplementary_tables.py`, `build_all_deliverables.py`, `verify_submission_package.py`
 - **Metadata & Saved Result CSVs:**
-  - `GSE2034_clinical_merged.csv`, `gpl96.tsv`, `GSE12276_header.txt`, `results_table_main.csv`, `results_table_secondary.csv`, `oof_predictions_nested_cv.csv`, `oof_fold_metrics_all_models.csv`, `table2_baselines_summary.csv`, `nadeau_bengio_all_comparisons.csv`, `nadeau_bengio_er_positive.csv`, `baseline_comparison_infold_probe.csv`, `er_positive_subgroup_and_thresholds.csv`, `full_cohort_youden_summary.csv`, `full_cohort_youden_folds.csv`, `importance_stability_RF.csv`, `shap_top20.csv`, `label_shuffle_null_all3.csv`, `label_shuffle_null_summary.csv`, `leakage_and_noise_benchmark.csv`, `stage_a_harrell_cohort_counts.csv`, `stage_a_emc_overlap_verified.csv`, `stage_a_gse2603_crosscheck.csv`, `external_validation_results.csv`, `external_validation_predictions.csv`, `external_validation_frozen_model_specs.csv`
+  - `GSE2034_clinical_merged.csv`, `gpl96.tsv`, `GSE12276_header.txt`, `results_table_main.csv`, `results_table_secondary.csv`, `oof_predictions_nested_cv.csv`, `oof_fold_metrics_all_models.csv`, `table2_baselines_summary.csv`, `nadeau_bengio_all_comparisons.csv`, `nadeau_bengio_er_positive.csv`, `baseline_comparison_infold_probe.csv`, `er_positive_subgroup_and_thresholds.csv`, `full_cohort_youden_summary.csv`, `full_cohort_youden_folds.csv`, `importance_stability_RF.csv`, `shap_top20.csv`, `label_shuffle_null_all3.csv`, `label_shuffle_null_summary.csv`, `leakage_and_noise_benchmark.csv`, `stage_a_harrell_cohort_counts.csv`, `stage_a_emc_overlap_verified.csv`, `stage_a_gse2603_crosscheck.csv`, `stage_a_gse2603_duplicate_audit.csv`, `external_validation_results.csv`, `external_validation_predictions.csv`, `external_validation_frozen_model_specs.csv`
 
 ---
 
