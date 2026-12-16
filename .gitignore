@@ -44,3 +44,10 @@ label_shuffle_null_rf_svm.csv
 JKSUS_Manuscript_Revised.docx
 JKSUS_Manuscript_Revised_2.docx
 JKSUS_Title_Page.docx
+
+# Python packaging & test artifacts
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+audit_outputs/

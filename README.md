@@ -149,3 +149,14 @@ python verify_submission_package.py
 ## License
 
 Released under the [MIT License](LICENSE).
+
+---
+
+## Reusable Leakage Audit Package (`microarray-leakage-audit`)
+
+To run the full leakage-free nested CV, unbiased single-gene baseline, cross-seed Jaccard stability, and Gaussian-noise leakage audit on GSE2034 or any expression matrix via a single CLI command, see [AUDIT_PACKAGE_README.md](AUDIT_PACKAGE_README.md):
+
+```bash
+pip install .
+leakage-audit --expr expr.tsv.gz --clinical GSE2034_clinical_merged.csv --sample-col GSM --label-col bone --exclude-query "relapse == 1 and bone == 0" --out-dir audit_outputs
+```
