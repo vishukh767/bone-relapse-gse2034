@@ -1,0 +1,3296 @@
+{
+  "preregistered_utc": "2026-12-16T19:02:33Z",
+  "item": "Item 1: Published Bone-Metastasis Signatures Pre-Registration",
+  "scoring_protocol": {
+    "name": "within_cohort_zscore_gene_mean_signed",
+    "log_transform": "np.log2(expr.clip(lower=1e-3) + 1)",
+    "standardization": "zscore_cohort: ddof=0 across all valid samples in cohort; std < 1e-8 -> 1.0",
+    "gene_aggregation": "z_{i,g} = (1/|P_g|) * sum_{p in P_g} z_{i,p} across mapped probes P_g on native cohort platform",
+    "sample_score": "S_i = (1/|G_mapped|) * sum_{g in G_mapped} s_g * z_{i,g}, s_g in {+1, -1} fixed pre-registration",
+    "probe_avg_sensitivity": "S_probe_i = (1/sum_g |P_g|) * sum_{g} sum_{p in P_g} s_g * z_{i,p}",
+    "probe_mapping_rule": "Exact token match against '///'-delimited Gene Symbol annotation; check primary symbol first, then explicit pre-registered aliases; evaluate native platform (GPL570 for GSE12276, GPL96 for GSE2603) and 22,277 shared-probe sensitivity when mapping differs.",
+    "external_fitting_or_flipping": "PROHIBITED (zero parameters learned or tuned on external cohorts)",
+    "evaluation_slices": [
+      "GSE12276 (EMC192) Primary [local-only controls] (102 bone vs 19 local-only)",
+      "GSE12276 (EMC192) Secondary [bone vs all non-bone] (102 bone vs 90 non-bone)",
+      "GSE12276 (EMC192) ER+ Primary (74 bone vs 11 local-only; whole-cohort z-score primary, within-ER+ z-score sensitivity)",
+      "GSE2603 (MSK79 deduplicated) Primary [GEO relapse-free] (14 bone vs 53 relapse-free)",
+      "GSE2603 (MSK79 deduplicated) Secondary [bone vs all non-bone] (14 bone vs 65 non-bone)",
+      "GSE2603 (MSK79 deduplicated) ER+ Primary (9 bone vs 31 relapse-free; whole-cohort z-score primary, within-ER+ z-score sensitivity)"
+    ],
+    "comparators": [
+      "InFoldSingle (CD44 209835_x_at)",
+      "CD44_mean (-mean z of 8 canonical CD44 probes)"
+    ],
+    "statistics": [
+      "ROC-AUC with Sun & Xu (2014) DeLong SE and 95% CI",
+      "2,000-resample stratified bootstrap 95% CI (seed=42)",
+      "Paired two-sided DeLong z-test vs InFoldSingle and vs CD44_mean"
+    ]
+  },
+  "override_configuration": {
+    "smid2006_override_path": "external_validation/smid2006_supplement.csv",
+    "smid2006_override_present": false,
+    "kang2003_override_path": "external_validation/kang2003_supplement.csv",
+    "kang2003_override_present": false,
+    "required_override_csv_columns": [
+      "symbol",
+      "direction (+1 or -1)",
+      "aliases (optional pipe-delimited)",
+      "source_accession (optional)"
+    ]
+  },
+  "public_api_verification": {
+    "pmc4819548_efetch_status": 200,
+    "enrichr_genesigdb_status": 200,
+    "enrichr_genesigdb_total_sets": 2140,
+    "msigdb_2024_1_hs_c2_cgp_status": 200,
+    "msigdb_2024_1_hs_c2_cgp_total_sets": 3494,
+    "jco_2006_doi_http_status": 403,
+    "cell_2003_url_http_status": 403,
+    "pmc540333_efetch_status": 200,
+    "pmc540333_publisher_xml_stub_only": true
+  },
+  "signatures": [
+    {
+      "id": "PMC4819548_15gene",
+      "citation": "Savci-Heijink et al., Breast Cancer Research and Treatment 2016;156:249-259 (DOI: 10.1007/s10549-016-3741-z)",
+      "pmid_or_pmc": "PMC4819548 / PMID:26965286",
+      "status": "READY_EVALUATE",
+      "n_genes": 15,
+      "n_up": 3,
+      "n_down": 12,
+      "optional_override_path": null,
+      "genes": [
+        {
+          "symbol": "APOBEC3B",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "NM_004900",
+          "pearson_r": -0.407,
+          "p_value": "3.55e-03",
+          "level_of_expression": "<",
+          "description": "Apolipoprotein B mRNA editing enzyme, catalytic polypeptide-like 3B (APOBEC3B), mRNA"
+        },
+        {
+          "symbol": "NUP155",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "NM_153485",
+          "pearson_r": -0.385,
+          "p_value": "8.43e-03",
+          "level_of_expression": "<",
+          "description": "Nucleoporin 155 kDa (NUP155), transcript variant 1, mRNA"
+        },
+        {
+          "symbol": "MFAP3L",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "NM_021647",
+          "pearson_r": -0.382,
+          "p_value": "6.77e-03",
+          "level_of_expression": "<",
+          "description": "Microfibrillar-associated protein 3-like (MFAP3L), transcript variant 1, mRNA"
+        },
+        {
+          "symbol": "NIP7",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "NM_016101",
+          "pearson_r": -0.375,
+          "p_value": "8.67e-03",
+          "level_of_expression": "<",
+          "description": "Nuclear import 7 homolog (S. cerevisiae) (NIP7), mRNA"
+        },
+        {
+          "symbol": "C6orf167",
+          "aliases": [
+            "MMS22L"
+          ],
+          "direction": -1,
+          "source_accession": "NM_198468",
+          "pearson_r": -0.371,
+          "p_value": "7.22e-03",
+          "level_of_expression": "<",
+          "description": "Chromosome 6 open reading frame 167 (C6orf167), mRNA"
+        },
+        {
+          "symbol": "KCNS1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "NM_002251",
+          "pearson_r": -0.368,
+          "p_value": "7.41e-03",
+          "level_of_expression": "<",
+          "description": "Potassium voltage-gated channel, delayed-rectifier, subfamily S, member 1 (KCNS1), mRNA"
+        },
+        {
+          "symbol": "PGBD5",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "NM_001258311",
+          "pearson_r": -0.364,
+          "p_value": "7.88e-03",
+          "level_of_expression": "<",
+          "description": "PiggyBac transposable element derived 5 (PGBD5), mRNA"
+        },
+        {
+          "symbol": "STEAP3",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "NM_182915",
+          "pearson_r": -0.364,
+          "p_value": "8.77e-03",
+          "level_of_expression": "<",
+          "description": "STEAP family member 3 (STEAP3), transcript variant 1, mRNA"
+        },
+        {
+          "symbol": "C16orf61",
+          "aliases": [
+            "CMC2"
+          ],
+          "direction": -1,
+          "source_accession": "NM_020188",
+          "pearson_r": -0.357,
+          "p_value": "9.84e-03",
+          "level_of_expression": "<",
+          "description": "Chromosome 16 open reading frame 61 (C16orf61), mRNA"
+        },
+        {
+          "symbol": "PALM2",
+          "aliases": [
+            "PALM2-AKAP2",
+            "PALM2AKAP2"
+          ],
+          "direction": -1,
+          "source_accession": "NM_053016",
+          "pearson_r": -0.356,
+          "p_value": "9.02e-03",
+          "level_of_expression": "<",
+          "description": "Paralemmin 2 (PALM2), transcript variant 2, mRNA"
+        },
+        {
+          "symbol": "ATL2",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "NM_022374",
+          "pearson_r": -0.354,
+          "p_value": "9.68e-03",
+          "level_of_expression": "<",
+          "description": "Atlastin GTPase 2 (ATL2), mRNA"
+        },
+        {
+          "symbol": "SFT2D2",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "NM_199344",
+          "pearson_r": -0.353,
+          "p_value": "9.66e-03",
+          "level_of_expression": "<",
+          "description": "SFT2 domain containing 2 (SFT2D2), mRNA"
+        },
+        {
+          "symbol": "NAT1",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "NM_001160170",
+          "pearson_r": 0.352,
+          "p_value": "9.24e-03",
+          "level_of_expression": ">",
+          "description": "N-acetyltransferase 1 (arylamine N-acetyltransferase) (NAT1), mRNA"
+        },
+        {
+          "symbol": "PH-4",
+          "aliases": [
+            "P4HTM"
+          ],
+          "direction": 1,
+          "source_accession": "NM_177938",
+          "pearson_r": 0.357,
+          "p_value": "9.20e-03",
+          "level_of_expression": ">",
+          "description": "Hypoxia-inducible factor prolyl 4-hydroxylase (PH-4), transcript variant 2, mRNA"
+        },
+        {
+          "symbol": "BBS1",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "NM_024649",
+          "pearson_r": 0.372,
+          "p_value": "8.29e-03",
+          "level_of_expression": ">",
+          "description": "Bardet-Biedl syndrome 1 (BBS1), mRNA"
+        }
+      ],
+      "notes": "100% publicly retrieved from NCBI PMC4819548 Table 2 XML. 3 genes up-regulated in bone metastasis (+1: NAT1, PH-4 [alias P4HTM], BBS1) and 12 genes down-regulated in bone metastasis (-1). Pre-registered aliases supplied for obsolete/hyphenated symbols: PH-4->P4HTM, C6orf167->MMS22L, C16orf61->CMC2, PALM2->PALM2-AKAP2|PALM2AKAP2."
+    },
+    {
+      "id": "Smid2006_69gene",
+      "citation": "Smid et al., J Clin Oncol 2006;24(15):2261-2267 (DOI: 10.1200/JCO.2005.03.8802)",
+      "pmid_or_pmc": "PMID:16636340",
+      "status": "BLOCKED_MISSING_DIRECTION",
+      "n_genes": 82,
+      "n_up": 0,
+      "n_down": 0,
+      "optional_override_path": "external_validation/smid2006_supplement.csv",
+      "genes": [
+        {
+          "symbol": "RARRES1",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "CD24L4",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "FGFBP1",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "DUSP4",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "HMGCS2",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "TFPI2",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "KLHL24",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "C14ORF80",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "RP1-40E16.8",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "MALL",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "TOX3",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "TMSB15A",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "KRT16",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "CEACAM6",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "ELMO2",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "TFF3",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "ITGA6",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "TFF1",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "RP5-955M13.3",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "SLC44A4",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "MAST4",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "USP34",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "SRRT",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "SLC1A1",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "KLK5",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "HTR2B",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "FOXO3",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "KLK8",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "LRRC31",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "KLK7",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "CLGN",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "KRT6A",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "ALAD",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "UCHL1",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "SCUBE2",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "KIF5C",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "TIMP4",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "BCAS1",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "REPS2",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "WWTR1",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "SERPINB5",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "EN1",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "PDE4DIP",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "UBE4B",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "NAT1",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "C9ORF116",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "SOD2",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "COL2A1",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "MLPH",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "SCGB2A2",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "NDUFA4L2",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "TOM1L1",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "JMJD7-PLA2G4B",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "SNAI1",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "RP3-477M7.2",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "FGFR3",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "CCNO",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "IGHM",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "AC110619.2",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "TRAF3IP2",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "TTYH1",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "ROPN1B",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "HTATSF1",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "SLC2A8",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "HPX",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "RND1",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "DNALI1",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "ARHGDIA",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "ALCAM",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "IMPA2",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "CYP2B6",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "IGHG1",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "BAG2",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "CLCA2",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "NRTN",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "ANXA9",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "AGR2",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "TSPAN1",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "EPHB3",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "IGHV3-7",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "MSMB",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        },
+        {
+          "symbol": "IGHV4-61",
+          "aliases": [],
+          "direction": null,
+          "source_accession": "GeneSigDB:16636340-Table2"
+        }
+      ],
+      "notes": "Partial public retrieval: Enrichr GeneSigDB (16636340-Table2) provides 82 HGNC symbols mapped from Table 2 of PMID 16636340 (used for GPL96/GPL570 probe mapping audit), but per-gene bone-vs-other relapse directions (+1/-1), 31-gene classifier weights, and the 107-patient GSM/PID list are behind the ASCO JCO paywall (HTTP 403). Blocked from external AUC scoring without guessing directions."
+    },
+    {
+      "id": "Smid2008_MSigDB_companion",
+      "citation": "Smid et al., Cancer Res 2008;68(9):3108-3114",
+      "pmid_or_pmc": "PMID:18451135",
+      "status": "READY_COMPANION_SENSITIVITY",
+      "n_genes": 423,
+      "n_up": 99,
+      "n_down": 324,
+      "optional_override_path": null,
+      "genes": [
+        {
+          "symbol": "ABAT",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "ACADSB",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "ADH1B",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "AGR2",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "ANXA9",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "ASCL1",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "ATRNL1",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "BCAS1",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "CA12",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "CAMP",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "CAPN9",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "CCNO",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "CEACAM5",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "CEACAM6",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "CELSR1",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "CHAD",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "CITED1",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "CLGN",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "CPB1",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "CRIP1",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "CYP2B6",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "CYP2B7P",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "DCLK1",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "DNALI1",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "DUSP4",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "EPHA3",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "ESR1",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "EVL",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "FAIM2",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "FBP1",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "FGFR3",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "GALNT6",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "GALNT7",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "GATA3",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "GFRA1",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "GP2",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "GPC1-AS1",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "GSTT2",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "HBA1",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "HMGCS2",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "HPX",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "IL24",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "INPP4B",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "INPP5J",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "JMJD7-PLA2G4B",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "KAZALD1",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "KIF5C",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "LIN7A",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "LRP1B",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "MAST4",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "MATN3",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "MB",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "MGAM",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "MLPH",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "MSMB",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "MUC1",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "NAT1",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "NELL2",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "NR2F1",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "PAH",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "PDE4DIP",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "PGAP3",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "PGGHG",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "PIDD1",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "PIERCE1",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "PLA1A",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "PLK2",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "PSD3",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "PTPRT",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "RAPGEF3",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "REPS2",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "RETREG1",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "RND1",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "SCCPDH",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "SCGB1D2",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "SCGB2A1",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "SCGB2A2",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "SCUBE2",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "SEMA3B",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "SEPTIN8",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "SERPINA5",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "SIL1",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "SLC19A2",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "SLC1A1",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "SLC39A6",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "SLC44A4",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "SLC4A8",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "SPDEF",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "SYT1",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "TBC1D19",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "TFF1",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "TFF3",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "TFPI2",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "TIMP4",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "TMEM101",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "TOM1L1",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "TOX3",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "TSPAN1",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "TTC12",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP"
+        },
+        {
+          "symbol": "ACAN",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "ACE2",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "ACTG2",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "ACTL8",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "ADD2",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "AKR1C1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "AMD1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "ANP32E",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "APBA2",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "AQP5",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "ARL4C",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "ART3",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "ATP6V1A",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "BAG2",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "BBOX1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "BCL11A",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "BGN",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "BMP1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "C6orf62",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "CA9",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "CALU",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "CAPN6",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "CASK",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "CCL20",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "CD22",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "CD24P2",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "CD24P4",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "CD44",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "CD52",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "CDC5L",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "CDH19",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "CDKAL1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "CDKN2A",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "CDV3",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "CEACAM1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "CEP170",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "CHI3L2",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "CHRM3",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "CHST3",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "CLDN1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "CLDN10",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "CLIC4",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "CLIP4",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "COCH",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "COL11A2",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "COL2A1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "COL4A2",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "COL9A3",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "CP",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "CRLF1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "CRYAB",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "CSN3",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "CTAG1B",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "CWF19L1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "CXCL5",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "CXCL8",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "CXCR4",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "CYBA",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "CYP26B1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "CYP39A1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "DKK1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "DLAT",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "DNAJB4",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "DSC2",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "DSC3",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "DSG1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "EDN1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "EGFR",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "EIF5A",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "ELF5",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "ELN",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "EN1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "ENO1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "EPHB3",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "EPHX3",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "EPRS1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "EXOC5",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "FABP7",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "FBXO17",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "FERMT1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "FGFBP1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "FLNA",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "FNDC4",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "FOLH1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "FOXC1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "FOXO3",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "FSCN1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "FYN",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "FZD7",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "FZD9",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "GABRP",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "GAD2",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "GAGE1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "GAL",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "GALNT14",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "GART",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "GBP1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "GDI2",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "GJB3",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "GLDC",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "GPM6B",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "GPR161",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "GPR19",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "GPSM2",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "GSTM4",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "HAPLN1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "HLA-DOB",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "HLA-DQB2",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "HLA-G",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "HOXA9",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "HPCAL1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "HSPD1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "ID4",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "IFI16",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "IGF2BP2",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "IGF2BP3",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "IGHG1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "IGHV1-69",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "IGHV3-23",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "IGHV3-33",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "IGHV3-7",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "IGHV4-34",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "IGHV4-61",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "IGKV1D-13",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "IGKV1D-17",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "IGKV1D-37",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "IGKV1D-39",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "IGKV1OR1-1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "IGKV1OR2-108",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "IGKV2D-28",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "IGKV3-20",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "IGKV4-1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "IGLC2",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "IGLV2-14",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "IGLV3-10",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "IGLV3-19",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "IGLV3-25",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "IL12RB2",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "IL1R2",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "IL32",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "IMPA2",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "ITGA6",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "ITM2C",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "KCNG1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "KCNK5",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "KCNN4",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "KHDRBS3",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "KLF5",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "KLF6",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "KLHL24",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "KLHL7",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "KLK10",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "KLK5",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "KLK6",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "KLK7",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "KRT14",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "KRT16",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "KRT17",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "KRT23",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "KRT5",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "KRT6A",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "KRT6B",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "KRT81",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "KRT83",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "KYNU",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "L1CAM",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "LAMP3",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "LDHB",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "LEFTY2",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "LGALS2",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "LGR5",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "LMO4",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "LRP12",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "LTBP1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "MAGEA12",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "MAGEA2",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "MAGEA3",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "MAGEA4",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "MAGEA5P",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "MALL",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "MAP4K1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "MAPK8",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "MARCO",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "MCL1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "MCM5",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "MDC1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "MFGE8",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "MIA",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "MICALL1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "MMP14",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "MMP7",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "MRAS",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "MSH6",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "MSLN",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "MTAP",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "MUC16",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "NDUFA4L2",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "NFIB",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "NFIX",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "NFYC",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "NKX2-5",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "NLRP1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "NMU",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "NPRL3",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "NPTX2",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "NSD2",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "NUP62",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "OBP2A",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "OBP2B",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "OCA2",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "ODAM",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "PADI2",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "PALS2",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "PAX6",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "PDAP1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "PDE9A",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "PDK1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "PDPN",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "PDZK1IP1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "PEG10",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "PEG3",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "PERP",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "PGBD5",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "PGRMC1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "PHGDH",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "PI3",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "PICALM",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "PKP1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "PLA2G4A",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "PLEKHB1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "PLOD2",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "POU2AF1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "PRAME",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "PRDM13",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "PRELP",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "PRKD3",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "PRKDC",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "PRKX",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "PSAT1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "PSPH",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "PTGFR",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "PTGS2",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "PTP4A3",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "PTPRF",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "PTPRZ1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "PTX3",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "PYGB",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "QKI",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "QPCT",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "RAB23",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "RAC2",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "RARRES1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "RBP1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "RHEB",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "RIOK3",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "ROPN1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "RRAGD",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "RUNX3",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "RYR1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "S100A1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "S100A2",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "S100A8",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "S100A9",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "S100B",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "SCRG1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "SERPINB2",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "SFRP1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "SIGMAR1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "SIX3",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "SLC16A1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "SLC16A3",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "SLC25A37",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "SLC2A3",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "SLC43A3",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "SLC6A14",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "SLC7A5",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "SLPI",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "SMPDL3B",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "SOD2",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "SOSTDC1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "SOX10",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "SOX11",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "SOX9",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "SPIB",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "SRD5A1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "SSRP1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "ST8SIA1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "STIP1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "STXBP6",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "SYCP1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "SYNM",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "TAGLN2",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "TBX19",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "TDO2",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "TFAP2C",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "TFCP2L1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "TM4SF1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "TMEM158",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "TMEM45A",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "TMSB15A",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "TNFRSF11B",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "TNFRSF21",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "TP53",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "TRIM2",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "TRIM29",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "TTLL4",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "TTYH1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "TUBB2A",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "TUBB2B",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "UCHL1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "USP34",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "VEGFA",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "VGLL1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "WARS1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "WIF1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "WNT5B",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "WTAP",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "WWTR1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "YBX1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "YBX3",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "YWHAE",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "YWHAZ",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "ZFP36L2",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        },
+        {
+          "symbol": "ZIC1",
+          "aliases": [],
+          "direction": -1,
+          "source_accession": "MSigDB:2024.1.Hs:SMID_BREAST_CANCER_RELAPSE_IN_BONE_DN"
+        }
+      ],
+      "notes": "Secondary Smid-group companion sensitivity retrieved from MSigDB 2024.1.Hs C2 CGP (SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP [n=99, +1] and _DN [n=324, -1]). NOT the Smid (2006) 69-gene JCO panel. Discovery cohort N=344 = GSE2034 (N=286, 0 verified overlap with EMC192) + GSE5327 (N=58 ER- Erasmus MC tumors; overlap with EMC192 unaudited)."
+    },
+    {
+      "id": "Kang2003_102gene",
+      "citation": "Kang et al., Cancer Cell 2003;3(6):537-549 (existing manuscript ref [22])",
+      "pmid_or_pmc": "PMID:12842083",
+      "status": "UNAVAILABLE_PAYWALL",
+      "n_genes": 0,
+      "n_up": 0,
+      "n_down": 0,
+      "optional_override_path": "external_validation/kang2003_supplement.csv",
+      "genes": [],
+      "notes": "Unavailable publicly: Cell Press full text returns HTTP 403 paywall/bot block, absent from MSigDB 2024.1.Hs C2 CGP (3,494 sets) and Enrichr GeneSigDB (2,140 sets), and PMC540333 XML is a publisher-restricted stub. No incomplete proxy fabricated."
+    }
+  ]
+}
