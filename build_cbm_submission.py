@@ -1284,6 +1284,11 @@ Every number, figure panel, and table cell in `{MANUSCRIPT_FILENAME}` and `Suppl
 | **Secondary $N=286$ sensitivity** | `results_table_secondary.csv` | RF `{M['sec'].loc['RF', 'AUC']}`, Elastic-Net `{M['sec'].loc['LogReg', 'AUC']}`, RBF-SVM `{M['sec'].loc['SVM', 'AUC']}` |
 """
     out_p = BASE_DIR / "TRACEABILITY_SUMMARY.md"
+    marker = "<!-- BEGIN EXTENSION ITEMS 1-6 -->"
+    if out_p.exists():
+        existing = out_p.read_text(encoding="utf-8")
+        if marker in existing:
+            md = md.rstrip() + "\n\n" + existing[existing.index(marker):].rstrip() + "\n"
     out_p.write_text(md, encoding="utf-8")
     print(f"[+] Saved: {out_p}")
 
