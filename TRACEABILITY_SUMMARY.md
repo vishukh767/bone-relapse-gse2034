@@ -181,4 +181,14 @@ All extension deliverables are isolated in separate scripts, `Supplementary_Tabl
 * **External Cohorts (`item6_fine_gray_external.csv`):**
   * `GSE12276` (`N=192`, `MFS0->0.5`; `102` bone / `71` competing / `19` censored): `CD44_mean` `sHR = 1.223 (1.001–1.493), p = 0.0485, C = 0.557 (0.497–0.610)`; `InFoldSingle` `sHR = 1.246 (1.022–1.518), p = 0.0292, C = 0.565 (0.505–0.619)`; `RF` `sHR = 1.270 (1.047–1.541), p = 0.0152, C = 0.570 (0.513–0.628)`; `LogReg` `sHR = 1.044 (0.865–1.260), p = 0.6544, C = 0.519 (0.461–0.579)`; `SVM` `sHR = 1.277 (1.052–1.550), p = 0.0133, C = 0.550 (0.491–0.612)`. Sensitivity excluding `MFS=0` (`N=184`): `RF C = 0.575`, `SVM C = 0.561`, `InFoldSingle C = 0.557`, `CD44_mean C = 0.549`, `LogReg C = 0.536`.
   * `GSE2603` (`MSK79`, GEO labels: `14` bone / `12` competing / `53` censored): `CD44_mean` `sHR = 0.866, C = 0.443 (0.270–0.613)`; `InFoldSingle` `sHR = 0.717, C = 0.396 (0.227–0.562)`; `RF` `sHR = 0.914, C = 0.517 (0.358–0.663)`; `LogReg` `sHR = 0.905, C = 0.521 (0.371–0.669)`; `SVM` `sHR = 1.023, C = 0.555 (0.415–0.686)` (Harrell label sensitivity `14/9/56`: `C = 0.399..0.549`).
+
+### 4.8 Integrated CMPB Submission Package (`cmpb_submission/` & `CMPB_submission_files_updated.zip`)
+
+* **Builder & Verifier Scripts:** `build_cmpb_package.py` and `verify_cmpb_package.py`.
+* **CMPB Bundle Deliverables (14 files):**
+  * `cmpb_submission/Manuscript.docx`: Title *"Auditing machine learning prediction of breast cancer bone relapse: information leakage, single-gene baselines and frozen external validation"*, 306-word structured abstract (`<= 350` limit), 4-contributions framing, Items 1–6 integrated with zero changes to existing verified numbers, `31` sequential Crossref-verified references (`[1]..[31]`), Figure legends 1–6, and embedded 350-dpi Figures 1–6.
+  * `cmpb_submission/Tables.docx`: Main Tables 1–3 (`results_table_main.csv`, `label_shuffle_null_summary.csv`, `table2_baselines_summary.csv`, `nadeau_bengio_all_comparisons.csv`, `external_validation_results.csv`).
+  * `cmpb_submission/Supplementary_Tables.docx`: Unified 27-table supplementary document merging Tables S1–S10b (`15` tables) and Tables S11a–S16b (`12` tables) in 3-line APA/booktabs format.
+  * `cmpb_submission/Cover_Letter.docx`, `Declarations_and_author_statements.docx`, `Ethics_Statement.docx`, `Highlights.docx` (`5` bullets, max `79` characters `<= 85` limit).
+  * `cmpb_submission/Figure1.tif`..`Figure6.tif` (300 dpi, RGB, `tiff_lzw`) and `Graphical_Abstract.tif` (310 dpi, RGB, `tiff_lzw`), archived together in `CMPB_submission_files_updated.zip`.
 <!-- END EXTENSION ITEMS 1-6 -->

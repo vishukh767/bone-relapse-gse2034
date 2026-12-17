@@ -1,8 +1,8 @@
-# Information leakage, selection bias, and parsimonious baselines in microarray-based breast cancer bone metastasis prediction
+# Auditing machine learning prediction of breast cancer bone relapse: information leakage, single-gene baselines and frozen external validation
 
-**Running title:** Parsimonious baselines and leakage in bone metastasis prediction  
+**Running title:** Auditing bone relapse prediction models  
 **Repository:** [https://github.com/vishukh767/bone-relapse-gse2034](https://github.com/vishukh767/bone-relapse-gse2034)  
-**Target Journal:** *Computers in Biology and Medicine* (Elsevier; single-anonymized review)
+**Target Journal:** *Computer Methods and Programs in Biomedicine* (Elsevier; single-anonymized review)
 
 ---
 
@@ -95,6 +95,14 @@ All numbers below trace 1-to-1 to CSV outputs generated inside this repository (
 - **Information leakage benchmark:** Un-nested global ANOVA screening on real GSE2034 inflated AUCs to **`0.787–0.813`** ($k = 50$) and **`0.820–0.847`** ($k = 200$). On 10 independent synthetic $N(0, 1)$ Gaussian noise matrices ($248 \times 22,283$), strict in-fold screening stayed near chance (`0.518 ± 0.096` / `0.500 ± 0.097` / `0.518 ± 0.091`), whereas global `k = 50` pre-selection inflated AUCs to **`0.947–0.988`** (`0.970 ± 0.015` Elastic-Net, `0.947 ± 0.031` RF, `0.988 ± 0.009` RBF-SVM).
 - **Cross-seed top-20 RF probe stability:** Pairwise overlap across outer seeds (42, 123, 456) was `3/20` (`J = 0.081`), `3/20` (`J = 0.081`), and `6/20` (`J = 0.176`), giving mean overlap `4.0/20` (**mean Jaccard `J = 0.113`**).
 
+### 5. CMPB Methodological Extensions (Items 1–6; Tables S11–S16b; Figures 4–6)
+
+- **Pre-registered published bone-relapse signatures (`preregister_item1_signatures.py`, `run_published_signatures.py`, Tables S11a–c & S12):** Untrained Savci-Heijink et al. (2016; `PMC4819548` 15-gene signature) scored `0.659 (0.513–0.806)` on `GSE12276` Primary (`p = 0.655` vs. single-probe `CD44`), `0.711 (0.638–0.785)` on `GSE12276` Secondary (`p = 0.021`), and `0.481 (0.324–0.638)` on deduplicated `GSE2603`; Smid et al. (2008) MSigDB companion (`423` genes) scored `0.630` / `0.686` on `GSE12276` and `0.516` on `GSE2603`. (`Smid 2006` directional weights and `Kang 2003` complete table remain documented in `ITEM1_MISSING_RESOURCES_REPORT.md` due to closed publisher paywalls.)
+- **Five-cohort Albaradei et al. (2021) leakage re-run (`run_albaradei_leakage_audit.py`, Tables S13a–b):** Across 20 stratified 80/20 splits on `GSE103357`, `GSE137842`, `GSE2034`, `GSE32269`, and `GSE43332` (`9,445` shared symbols, `N = 362`), pre-split standardization, top-34 DEG selection, and pre-split SMOTE yielded neural-network `AUC = 0.9059 ± 0.0271` (`RBF-SVM = 0.9200 ± 0.0264`), whereas restricting SMOTE inside training dropped `MLP_DNN` to `0.7883 ± 0.0284` and confining selection and standardization strictly inside training splits reduced `MLP_DNN` to **`0.7013 ± 0.0585`** (**`+0.2046` leakage inflation**).
+- **External probability calibration & DCA (`run_calibration_and_dca.py`, Figure 4, Tables S14a–b):** Frozen `GSE2034` models under-predicted absolute risk on `GSE12276` under prevalence shift (`27.8%` discovery vs. `84.3%` Primary / `53.1%` Secondary; Primary `ECE = 0.361–0.561`, Secondary `Single-probe CD44` lowest Brier `0.255` and `ECE = 0.119`).
+- **Sample-size learning curves (`run_learning_curve.py`, Figure 5, Tables S15a–b):** Across `50%–100%` of `GSE2034` (`N = 124..248`), RF nested-CV AUC plateaued (`0.695 ± 0.116` → `0.695 ± 0.062`) while 5-fold-averaged top-20 Jaccard climbed only from `J = 0.018` (`0.67/20`) to `0.083` (`3.00/20`).
+- **Fine–Gray competing-risks survival (`run_competing_risks_fine_gray.py`, Figure 6, Tables S16a–b):** On `GSE2034` (`N = 286`: `69` bone `E = 1`, `38` competing non-bone `E = 2`, `179` censored), `CD44` achieved `sHR = 1.908 (1.528–2.382)` (`p = 1.14e-08`) and Wolbers IPCW `C = 0.683 (0.623–0.741)` (120-month bone CIF `35.2%` vs. `13.6%`), comparable to or exceeding OOF `Ridge_FineGray_Top50` (`0.660`), `InFoldSingle` (`0.659`), and `RF` (`0.659`); external IPCW `C`-indices spanned `0.519–0.570` on `GSE12276` and `0.396–0.555` on `GSE2603`.
+
 ---
 
 ## Reproduction Instructions
@@ -122,15 +130,24 @@ python generate_graphical_abstract.py
 # 5. Build CBM manuscript, Title Page, Highlights, Supplementary Tables (S1-S10) & reports
 python build_all_deliverables.py
 
-# 6. Automated end-to-end verification suite
+# 6. Automated end-to-end verification suite (baseline CBM & CMPB 14-file bundle)
 python verify_submission_package.py
+python build_cmpb_package.py
+python verify_cmpb_package.py
+python -m pytest -v
 ```
 
 ---
 
 ## Repository Layout
 
-- **CBM Submission Documents:**
+- **CMPB Submission Bundle (`cmpb_submission/` & `CMPB_submission_files_updated.zip`):**
+  - `cmpb_submission/Manuscript.docx` — CMPB Full Length Article (306-word structured abstract, Items 1–6 integrated, 31 Crossref-verified sequential references, Figure legends 1–6, embedded Figures 1–6)
+  - `cmpb_submission/Tables.docx` — Main Tables 1–3 in 3-line APA/booktabs format
+  - `cmpb_submission/Supplementary_Tables.docx` — Unified Supplementary Tables S1–S16b (27 APA 3-line tables including the 27-item TRIPOD+AI checklist in Table S8)
+  - `cmpb_submission/Cover_Letter.docx`, `Declarations_and_author_statements.docx`, `Ethics_Statement.docx`, `Highlights.docx` (5 bullets, each <= 85 characters)
+  - `cmpb_submission/Figure1.tif`–`Figure6.tif` & `Graphical_Abstract.tif` — LZW-compressed 300+ dpi RGB TIFF exports (generated by `build_cmpb_package.py`)
+- **Baseline CBM Reference Documents:**
   - `Information_leakage_selection_bias_and_parsimonious_baselines_in_microarray-based_breast_cancer_bone_metastasis_prediction.docx` — Single-anonymized main manuscript (199-word Abstract, Tables 1–3, Figures 1–3, CBM back-matter)
   - `Title_Page.docx` — Title page, authors, affiliations, and mandatory CBM declarations
   - `Highlights.docx` — Four manuscript highlights (each <= 85 characters including spaces)
