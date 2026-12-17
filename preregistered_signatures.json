@@ -1,5 +1,5 @@
 {
-  "preregistered_utc": "2026-12-16T19:02:33Z",
+  "preregistered_utc": "2026-12-17T13:36:43Z",
   "item": "Item 1: Published Bone-Metastasis Signatures Pre-Registration",
   "scoring_protocol": {
     "name": "within_cohort_zscore_gene_mean_signed",
@@ -32,7 +32,7 @@
     "smid2006_override_path": "external_validation/smid2006_supplement.csv",
     "smid2006_override_present": false,
     "kang2003_override_path": "external_validation/kang2003_supplement.csv",
-    "kang2003_override_present": false,
+    "kang2003_override_present": true,
     "required_override_csv_columns": [
       "symbol",
       "direction (+1 or -1)",
@@ -3281,16 +3281,87 @@
       "notes": "Secondary Smid-group companion sensitivity retrieved from MSigDB 2024.1.Hs C2 CGP (SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP [n=99, +1] and _DN [n=324, -1]). NOT the Smid (2006) 69-gene JCO panel. Discovery cohort N=344 = GSE2034 (N=286, 0 verified overlap with EMC192) + GSE5327 (N=58 ER- Erasmus MC tumors; overlap with EMC192 unaudited)."
     },
     {
-      "id": "Kang2003_102gene",
-      "citation": "Kang et al., Cancer Cell 2003;3(6):537-549 (existing manuscript ref [22])",
+      "id": "Kang2003_Fig3C_11gene",
+      "citation": "Kang et al., Cancer Cell 2003;3(6):537-549 (Figure 3C, p. 541)",
       "pmid_or_pmc": "PMID:12842083",
-      "status": "UNAVAILABLE_PAYWALL",
-      "n_genes": 0,
-      "n_up": 0,
+      "status": "READY_EVALUATE",
+      "n_genes": 11,
+      "n_up": 11,
       "n_down": 0,
       "optional_override_path": "external_validation/kang2003_supplement.csv",
-      "genes": [],
-      "notes": "Unavailable publicly: Cell Press full text returns HTTP 403 paywall/bot block, absent from MSigDB 2024.1.Hs C2 CGP (3,494 sets) and Enrichr GeneSigDB (2,140 sets), and PMC540333 XML is a publisher-restricted stub. No incomplete proxy fabricated."
+      "genes": [
+        {
+          "symbol": "ADAMTS1",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "Kang2003_Fig3C:222162_s_at(18.46x)"
+        },
+        {
+          "symbol": "FGF5",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "Kang2003_Fig3C:210310_s_at|208378_x_at(12.29x-15.51x)"
+        },
+        {
+          "symbol": "CTGF",
+          "aliases": [
+            "CCN2"
+          ],
+          "direction": 1,
+          "source_accession": "Kang2003_Fig3C:209101_at(4.32x)"
+        },
+        {
+          "symbol": "PRG1",
+          "aliases": [
+            "SRGN"
+          ],
+          "direction": 1,
+          "source_accession": "Kang2003_Fig3C:201859_at|201858_s_at(6.68x-12.99x)"
+        },
+        {
+          "symbol": "NAP1L3",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "Kang2003_Fig3C:204749_at(51.09x)"
+        },
+        {
+          "symbol": "NCF2",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "Kang2003_Fig3C:209949_at(4.34x)"
+        },
+        {
+          "symbol": "DUSP1",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "Kang2003_Fig3C:201041_s_at(4.23x)"
+        },
+        {
+          "symbol": "FST",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "Kang2003_Fig3C:207345_at|204948_s_at(4.64x-5.99x)"
+        },
+        {
+          "symbol": "CXCR4",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "Kang2003_Fig3C:211919_s_at|209201_x_at(4.06x-21.72x)"
+        },
+        {
+          "symbol": "IL11",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "Kang2003_Fig3C:206926_s_at|206924_at(4.06x-10.06x)"
+        },
+        {
+          "symbol": "MMP1",
+          "aliases": [],
+          "direction": 1,
+          "source_accession": "Kang2003_Fig3C:204475_at(5.28x)"
+        }
+      ],
+      "notes": "Retrieved directly from Kang et al. (Cancer Cell 2003;3(6):537-549, Figure 3C, p. 541) article PDF: all 11 core >4-fold overexpressed bone-metastasis genes (16 Affymetrix HG-U133A probe sets; all direction = +1; pre-registered HGNC aliases CTGF->CCN2 and PRG1->SRGN). The complete 102-gene Supplemental Data table (43 overexpressed, 59 underexpressed; originally at cancercell.org/cgi/content/full/3/6/537/DC1) was not included in the main article PDF."
     }
   ]
 }

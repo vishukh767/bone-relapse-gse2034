@@ -1,6 +1,6 @@
 # Item 1 Pre-Registration Protocol: Published Bone-Metastasis Signatures
 
-**Pre-Registration Timestamp (UTC):** `2026-12-16T19:02:33Z`  
+**Pre-Registration Timestamp (UTC):** `2026-12-17T13:36:43Z`  
 **Manifest JSON:** `preregistered_signatures.json`  
 **Status at Pre-Registration:** Committed locally **prior** to any probe mapping or external evaluation on `GSE12276` (`EMC192`) or deduplicated `GSE2603` (`MSK79`).
 
@@ -74,8 +74,8 @@ All `READY_*` signatures are evaluated strictly without training, parameter tuni
 
 ---
 
-## 5. Signature 4: `Kang2003_102gene` (`UNAVAILABLE_PAYWALL`)
+## 5. Signature 4: `Kang2003_Fig3C_11gene` (`READY_EVALUATE`)
 
-- **Citation:** Kang et al., *Cancer Cell* 2003;3(6):537-549 (`PMID:12842083`, manuscript ref `[22]`).
-- **Retrieval Verification:** Cell Press returns `HTTP 403` (paywall/bot block); absent from MSigDB `2024.1.Hs` C2 CGP (`3494` sets) and Enrichr `GeneSigDB` (`2140` sets); `PMC540333` returns a publisher-restricted XML stub only.
-- **Action:** No incomplete proxy gene set is fabricated. Supports optional local drop-in override `external_validation/kang2003_supplement.csv` (`symbol,direction`).
+- **Citation:** Kang et al., *Cancer Cell* 2003;3(6):537-549 (`PMID:12842083`, DOI `10.1016/s1535-6108(03)00132-6`, Figure 3C, p. 541).
+- **Retrieval Verification:** Transcribed verbatim from the *Cancer Cell* 2003 article PDF (`external_validation/kang2003_supplement.csv`): all **11 core >4-fold overexpressed bone-metastasis genes** (16 Affymetrix HG-U133A probe sets, all `direction = +1`). The full 102-gene Supplemental Data table (43 up, 59 down) was not distributed inside the article PDF.
+- **Genes (`+1`, `n = 11`):** `ADAMTS1`, `FGF5`, `CTGF` (alias `CCN2`), `PRG1` (alias `SRGN`), `NAP1L3`, `NCF2`, `DUSP1`, `FST`, `CXCR4`, `IL11`, `MMP1`

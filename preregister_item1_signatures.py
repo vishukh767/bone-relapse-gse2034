@@ -265,6 +265,20 @@ def main() -> None:
 
     kang2003_genes = kang_override if kang_override is not None else []
     kang2003_status = "READY_EVALUATE" if kang_override is not None else "UNAVAILABLE_PAYWALL"
+    kang2003_id = "Kang2003_Fig3C_11gene" if kang_override is not None and len(kang2003_genes) == 11 else "Kang2003_102gene"
+    kang2003_notes = (
+        "Retrieved directly from Kang et al. (Cancer Cell 2003;3(6):537-549, Figure 3C, p. 541) article PDF: "
+        "all 11 core >4-fold overexpressed bone-metastasis genes (16 Affymetrix HG-U133A probe sets; all direction = +1; "
+        "pre-registered HGNC aliases CTGF->CCN2 and PRG1->SRGN). The complete 102-gene Supplemental Data table "
+        "(43 overexpressed, 59 underexpressed; originally at cancercell.org/cgi/content/full/3/6/537/DC1) was not "
+        "included in the main article PDF."
+        if kang_override is not None
+        else (
+            "Unavailable publicly: Cell Press full text returns HTTP 403 paywall/bot block, "
+            "absent from MSigDB 2024.1.Hs C2 CGP (3,494 sets) and Enrichr GeneSigDB (2,140 sets), "
+            "and PMC540333 XML is a publisher-restricted stub. No incomplete proxy fabricated."
+        )
+    )
 
     manifest = {
         "preregistered_utc": preregistered_utc,
@@ -373,8 +387,8 @@ def main() -> None:
                 ),
             },
             {
-                "id": "Kang2003_102gene",
-                "citation": "Kang et al., Cancer Cell 2003;3(6):537-549 (existing manuscript ref [22])",
+                "id": kang2003_id,
+                "citation": "Kang et al., Cancer Cell 2003;3(6):537-549 (Figure 3C, p. 541)",
                 "pmid_or_pmc": "PMID:12842083",
                 "status": kang2003_status,
                 "n_genes": len(kang2003_genes),
@@ -382,11 +396,7 @@ def main() -> None:
                 "n_down": sum(1 for g in kang2003_genes if g["direction"] == -1),
                 "optional_override_path": "external_validation/kang2003_supplement.csv",
                 "genes": kang2003_genes,
-                "notes": (
-                    "Unavailable publicly: Cell Press full text returns HTTP 403 paywall/bot block, "
-                    "absent from MSigDB 2024.1.Hs C2 CGP (3,494 sets) and Enrichr GeneSigDB (2,140 sets), "
-                    "and PMC540333 XML is a publisher-restricted stub. No incomplete proxy fabricated."
-                ),
+                "notes": kang2003_notes,
             },
         ],
     }
@@ -403,6 +413,30 @@ def main() -> None:
     smid2006_list = ", ".join(f"`{g['symbol']}`" for g in smid2006_genes)
     smid2008_up_list = ", ".join(f"`{g}`" for g in msigdb_info["up_genes"])
     smid2008_dn_list = ", ".join(f"`{g}`" for g in msigdb_info["dn_genes"])
+
+    kang_md_block = (
+        f"## 5. Signature 4: `{kang2003_id}` (`{kang2003_status}`)\n\n"
+        f"- **Citation:** Kang et al., *Cancer Cell* 2003;3(6):537-549 (`PMID:12842083`, DOI `10.1016/s1535-6108(03)00132-6`, Figure 3C, p. 541).\n"
+        f"- **Retrieval Verification:** Transcribed verbatim from the *Cancer Cell* 2003 article PDF (`external_validation/kang2003_supplement.csv`): all **11 core >4-fold overexpressed bone-metastasis genes** (16 Affymetrix HG-U133A probe sets, all `direction = +1`). The full 102-gene Supplemental Data table (43 up, 59 down) was not distributed inside the article PDF.\n"
+        f"- **Genes (`+1`, `n = {len(kang2003_genes)}`):** "
+        + ", ".join(
+            f"`{g['symbol']}`" + (f" (alias `{', '.join(g['aliases'])}`)" if g["aliases"] else "")
+            for g in kang2003_genes
+        )
+        + "\n"
+        if kang_override is not None
+        else (
+            f"## 5. Signature 4: `Kang2003_102gene` (`{kang2003_status}`)\n\n"
+            f"- **Citation:** Kang et al., *Cancer Cell* 2003;3(6):537-549 (`PMID:12842083`).\n"
+            f"- **Retrieval Verification:** Cell Press returns `HTTP {st_cell}` (paywall/bot block); absent from MSigDB `2024.1.Hs` C2 CGP (`{msigdb_info['total_sets']}` sets) and Enrichr `GeneSigDB` (`{enrichr_info['total_sets']}` sets); `PMC540333` returns a publisher-restricted XML stub only.\n"
+            f"- **Action:** No incomplete proxy gene set is fabricated. Supports optional local drop-in override `external_validation/kang2003_supplement.csv` (`symbol,direction`).\n"
+        )
+    )
+    kang_gap_row = (
+        f"| **Kang 2003 (Fig 3C)** (*Kang et al., Cancer Cell 2003;3:537-549*, `PMID 12842083`) | `READY_EVALUATE` (11-gene Fig 3C Core) | Transcribed verbatim from the *Cancer Cell* 2003 PDF (Figure 3C, p. 541): all **11 core >4-fold overexpressed genes** (`16` U133A probe sets, all `+1`: `ADAMTS1`, `FGF5`, `CTGF`/`CCN2`, `PRG1`/`SRGN`, `NAP1L3`, `NCF2`, `DUSP1`, `FST`, `CXCR4`, `IL11`, `MMP1`). | Full 102-gene Supplemental Data table (`43` up, `59` down; legacy URL `cancercell.org/cgi/content/full/3/6/537/DC1`) was not included inside the main PDF. |"
+        if kang_override is not None
+        else f"| **Kang 2003** (*Kang et al., Cancer Cell 2003;3:537-549*, `PMID 12842083`) | `UNAVAILABLE_PAYWALL` (Blocked) | Verified absence in MSigDB `2024.1.Hs` C2 CGP (`{msigdb_info['total_sets']}` sets, 0 Kang bone sets) and Enrichr `GeneSigDB` (`{enrichr_info['total_sets']}` sets, 0 matches). `PMC540333` XML is a publisher-restricted stub (`HTTP {st_pmc540}`). | Complete 102-gene bone-metastasis up/down table and 43-gene signature (`cell.com` returns `HTTP {st_cell}`). |"
+    )
 
     md_lines = f"""# Item 1 Pre-Registration Protocol: Published Bone-Metastasis Signatures
 
@@ -466,12 +500,7 @@ All `READY_*` signatures are evaluated strictly without training, parameter tuni
 
 ---
 
-## 5. Signature 4: `Kang2003_102gene` (`{kang2003_status}`)
-
-- **Citation:** Kang et al., *Cancer Cell* 2003;3(6):537-549 (`PMID:12842083`, manuscript ref `[22]`).
-- **Retrieval Verification:** Cell Press returns `HTTP {st_cell}` (paywall/bot block); absent from MSigDB `2024.1.Hs` C2 CGP (`{msigdb_info['total_sets']}` sets) and Enrichr `GeneSigDB` (`{enrichr_info['total_sets']}` sets); `PMC540333` returns a publisher-restricted XML stub only.
-- **Action:** No incomplete proxy gene set is fabricated. Supports optional local drop-in override `external_validation/kang2003_supplement.csv` (`symbol,direction`).
-"""
+{kang_md_block}"""
     (BASE_DIR / "PRE_REGISTRATION_ITEM1.md").write_text(md_lines, encoding="utf-8")
 
     # Write ITEM1_MISSING_RESOURCES_REPORT.md
@@ -487,7 +516,7 @@ All `READY_*` signatures are evaluated strictly without training, parameter tuni
 | **PMC4819548** (*Savci-Heijink et al., Breast Cancer Res Treat 2016*) | `READY_EVALUATE` (100% Retrieved) | Full NCBI PMC XML (`HTTP {st_pmc}`), Table 2: all **15 genes** (`3` up `+1`, `12` down `-1`), RefSeq accessions, Pearson $R$, and $p$-values. | None. |
 | **Smid 2006** (*Smid et al., J Clin Oncol 2006;24:2261-2267*, `PMID 16636340`) | `BLOCKED_MISSING_DIRECTION` (Partial) | Enrichr `GeneSigDB` `16636340-Table2` (`HTTP {st_enrichr}`): **82 undirected HGNC gene symbols** mapped from Table 2. | 1. Per-gene bone-vs-other relapse expression directions (`+1`/`-1`) and 31-gene classifier weights.<br>2. Individual 107-patient GSM/PID accession list (`ascopubs.org` DOI returns `HTTP {st_jco}`). |
 | **Smid 2008 Companion** (*Smid et al., Cancer Res 2008;68:3108-3114*, `PMID 18451135`) | `READY_COMPANION_SENSITIVITY` (100% Retrieved) | MSigDB `2024.1.Hs` C2 CGP (`HTTP {st_msigdb}`): `SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP` (**99** genes, `+1`) and `_DN` (**324** genes, `-1`). | Not a substitute for Smid (2006); `GSE5327` (`N=58`) overlap with `GSE12276` (`EMC192`) is unaudited. |
-| **Kang 2003** (*Kang et al., Cancer Cell 2003;3:537-549*, `PMID 12842083`, ref `[22]`) | `UNAVAILABLE_PAYWALL` (Blocked) | Verified absence in MSigDB `2024.1.Hs` C2 CGP (`{msigdb_info['total_sets']}` sets, 0 Kang bone sets) and Enrichr `GeneSigDB` (`{enrichr_info['total_sets']}` sets, 0 matches). `PMC540333` XML is a publisher-restricted stub (`HTTP {st_pmc540}`). | Complete 102-gene bone-metastasis up/down table and 43-gene signature (`cell.com` returns `HTTP {st_cell}`). Only isolated example genes (`IL11`, `CTGF`, `CXCR4`, `MMP1`, `ADAMTS1`, `FST`, `FGF5`, `DUSP1`, `SPP1`) appear in citing abstracts; no incomplete proxy was fabricated. |
+{kang_gap_row}
 
 ## 2. Optional User-Supplied Override Drop-In Support
 
@@ -509,7 +538,7 @@ where `direction` is `+1` (higher expression increases bone-relapse risk) or `-1
     print(f"  - PMC4819548_15gene: {len(pmc_genes)} genes (3 up, 12 down) -> READY_EVALUATE")
     print(f"  - Smid2006_69gene: {len(smid2006_genes)} undirected symbols -> {smid2006_status}")
     print(f"  - Smid2008_MSigDB_companion: {len(smid2008_genes)} genes (99 up, 324 down) -> READY_COMPANION_SENSITIVITY")
-    print(f"  - Kang2003_102gene: {len(kang2003_genes)} genes -> {kang2003_status}")
+    print(f"  - {kang2003_id}: {len(kang2003_genes)} genes -> {kang2003_status}")
 
 
 if __name__ == "__main__":
