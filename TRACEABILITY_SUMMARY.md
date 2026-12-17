@@ -87,8 +87,8 @@ All extension deliverables are isolated in separate scripts, `Supplementary_Tabl
 
 | Extension Deliverable | Builder / Generator Script | Primary Source CSVs / Artifacts | Key Verified Outputs |
 |---|---|---|---|
-| **Table S11a–c** (Item 1 probe mappings, unmapped genes & Smid 2006 overlap audit) | `build_extension_supplementary_tables.py` | `preregistered_signatures.json`, `item1_probe_mappings.csv`, `item1_unmapped_genes.csv`, `item1_smid_overlap_audit.csv`, `ITEM1_MISSING_RESOURCES_REPORT.md` | `PMC4819548_15gene` (`13/15` GPL96 [`17` probes], `14/15` GPL570 [`26` probes]); `Smid2006_69gene` (`73/82` on both, directions/IDs JCO `HTTP 403` blocked); `Kang2003_102gene` (Cell Press `HTTP 403` blocked); `EMC192` `0` verified GSE2034 overlap |
-| **Table S12** (Item 1 external validation & paired DeLong tests) | `build_extension_supplementary_tables.py` | `item1_signature_external_results.csv` (`run_published_signatures.py`) | All `24` evaluation rows (`PMC4819548_15gene` & `Smid2008_MSigDB_companion` across `GSE12276` & deduplicated `GSE2603`) |
+| **Table S11a–c** (Item 1 probe mappings, unmapped genes & Smid 2006 overlap audit) | `build_extension_supplementary_tables.py` | `preregistered_signatures.json`, `item1_probe_mappings.csv`, `item1_unmapped_genes.csv`, `item1_smid_overlap_audit.csv`, `ITEM1_MISSING_RESOURCES_REPORT.md` | `PMC4819548_15gene` (`13/15` GPL96 [`17` probes], `14/15` GPL570 [`26` probes]); `Kang2003_Fig3C_11gene` (`11/11` GPL96 [`19` probes], `11/11` GPL570 [`23` probes]); `Smid2006_69gene` (`73/82` on both, directions/IDs JCO `HTTP 403` blocked); `EMC192` `0` verified GSE2034 overlap |
+| **Table S12** (Item 1 external validation & paired DeLong tests) | `build_extension_supplementary_tables.py` | `item1_signature_external_results.csv` (`run_published_signatures.py`) | All `36` evaluation rows (`PMC4819548_15gene`, `Kang2003_Fig3C_11gene` & `Smid2008_MSigDB_companion` across `GSE12276` & deduplicated `GSE2603`) |
 | **Table S13a–b** (Item 2 Albaradei cohort audit & leakage re-run) | `build_extension_supplementary_tables.py` | `item2_albaradei_cohort_audit.csv`, `item2_albaradei_leakage_results.csv`, `ITEM2_ALBARADEI_REPRO_NOTES.md` (`run_albaradei_leakage_audit.py`) | `6` cohort rows (`362` Table 1 vs. `370` GEO sum) & `63` split-ablation rows across `20` 80/20 splits |
 | **Table S14a–b** (Item 4 calibration & DCA on `GSE12276`) | `build_extension_supplementary_tables.py` | `item4_calibration_metrics.csv`, `item4_dca_net_benefit.csv` (`run_calibration_and_dca.py`) | `8` calibration summary rows (`Primary N=121`, `Secondary N=192`) & `6` key DCA thresholds (`p_t = 0.20, 0.40, 0.50, 0.60, 0.70, 0.80`) |
 | **Table S15a–b** (Item 5 learning curve AUCs & top-20 RF Jaccard) | `build_extension_supplementary_tables.py` | `item5_learning_curve_auc.csv`, `item5_learning_curve_jaccard.csv` (`run_learning_curve.py`) | `24` AUC rows & `6` Jaccard stability rows across `50%–100%` (`N=124..248`) of `GSE2034` |
@@ -100,11 +100,11 @@ All extension deliverables are isolated in separate scripts, `Supplementary_Tabl
 ### 4.2 Item 1: Pre-Registered Published Signatures & Smid (2006) Overlap Audit
 
 * **Pre-Registration & Gap Reports (`preregister_item1_signatures.py` -> `preregistered_signatures.json`, `PRE_REGISTRATION_ITEM1.md`, `ITEM1_MISSING_RESOURCES_REPORT.md`):**
-  * Timestamped pre-registration UTC: `2026-12-16T19:02:33Z`, committed locally (`47d0f8f`) prior to running external evaluation (`6d24b02`).
+  * Timestamped pre-registration UTC: `2026-12-16T19:02:33Z` (`47d0f8f`) for `PMC4819548`/`Smid2008`, updated `2026-12-17T13:36:43Z` (`914e2fd`) to add `Kang2003_Fig3C_11gene` strictly prior to external evaluation.
   * `PMC4819548_15gene`: `15` genes retrieved 100% from NCBI PMC XML Table 2 (`3` up `+1`, `12` down `-1`).
+  * `Kang2003_Fig3C_11gene`: `11` core >4-fold overexpressed genes (`16` Affymetrix U133A probe sets, all `+1`) transcribed verbatim from Figure 3C (p. 541) of the *Cancer Cell* 2003 PDF (`external_validation/kang2003_supplement.csv`; `11/11` mapped on GPL96 [`19` probes] and GPL570 [`23` probes]; legacy 102-gene supplement not bundled in article PDF).
   * `Smid2006_69gene`: ASCO JCO DOI returns `HTTP 403` (paywall); `82` undirected HGNC symbols retrieved from Enrichr `GeneSigDB` (`16636340-Table2`), blocked from directional AUC scoring (`BLOCKED_MISSING_DIRECTION`).
   * `Smid2008_MSigDB_companion`: `423` genes (`99` UP, `324` DN) from MSigDB `2024.1.Hs` (`SMID_BREAST_CANCER_RELAPSE_IN_BONE_UP/DN`); strictly labeled secondary Smid (2008) `N=344` companion (`GSE2034` + `GSE5327`, where `GSE5327` `N=58` overlap with `EMC192` is unaudited).
-  * `Kang2003_102gene`: `UNAVAILABLE_PAYWALL` (Cell Press `HTTP 403`; absent from `3,494` MSigDB C2 CGP sets and `2,140` GeneSigDB sets; `PMC540333` stub only; no proxy fabricated).
 * **Smid (2006) Overlap Audit (`audit_smid_overlap.py` -> `item1_smid_overlap_audit.csv`):**
   * `GSE2034`: `286` LN− tumors with `107` distant relapses (`69` bone + `38` non-bone = `107` in `GSE2034_clinical_merged.csv`; Harrell Supplemental Table 3 records `69` bone + `26` other = `95`), matching Smid (2006)'s exact `N=107` design; individual GSM/PID list verification blocked by JCO `HTTP 403` paywall.
   * `GSE12276` (`EMC192`): `0` verified overlap with `GSE2034` (`0` of `12` overlapping/excluded `EMC204` samples retained; `11` confirmed duplicates in `stage_a_emc_overlap_verified.csv`).
@@ -118,6 +118,9 @@ All extension deliverables are isolated in separate scripts, `Supplementary_Tabl
     * `GSE12276` ER+ Primary (`74 vs 11`): `0.586 (0.402–0.770)` whole-cohort z-score (`0.579` within-ER+ sensitivity).
     * `GSE2603` (`MSK79` deduplicated) Primary (`14 vs 53`): `0.481 (0.324–0.638)` [boot `0.334–0.629`], `Δ = +0.129 (p = 0.1202)` vs. single-probe, `Δ = +0.088 (p = 0.3378)` vs. `CD44_mean`; Secondary (`14 vs 65`): `0.520 (0.372–0.668)`; ER+ Primary (`9 vs 31`): `0.355 (0.140–0.570)`.
   * `Smid2008_MSigDB_companion` untrained external AUCs (native platform): `GSE12276` Primary `0.630 (0.472–0.788)`, Secondary `0.686 (0.610–0.763)`, ER+ Primary `0.517 (0.310–0.725)`; `GSE2603` Primary `0.516 (0.358–0.674)`, Secondary `0.544 (0.389–0.699)`, ER+ Primary `0.434 (0.233–0.634)`.
+  * `Kang2003_Fig3C_11gene` untrained external AUCs (`11/11` genes mapped on GPL96 [`19` probes] & GPL570 [`23` probes]):
+    * `GSE12276` Primary (`102 vs 19`): `0.464 (0.302–0.626)` (`p = 0.0581` vs. single-probe CD44); Secondary (`102 vs 90`): `0.424 (0.342–0.506)` (`p = 0.0050` worse than single-probe CD44); ER+ Primary (`74 vs 11`): `0.615 (0.415–0.816)`.
+    * `GSE2603` (`MSK79` deduplicated) Primary (`14 vs 53`): **`0.713 (0.541–0.885)`** (probe-avg `0.716`; `Δ = +0.361, p = 0.0054` vs. single-probe CD44; `Δ = +0.319, p = 0.0126` vs. `CD44_mean`); Secondary (`14 vs 65`): **`0.703 (0.532–0.875)`** (`p = 0.0128` vs. single-probe CD44); ER+ Primary (`9 vs 31`): `0.620 (0.393–0.847)`.
 
 ### 4.3 Item 2: Albaradei et al. (2021) Leakage Re-Run
 
@@ -186,7 +189,7 @@ All extension deliverables are isolated in separate scripts, `Supplementary_Tabl
 
 * **Builder & Verifier Scripts:** `build_cmpb_package.py` and `verify_cmpb_package.py`.
 * **CMPB Bundle Deliverables (14 files):**
-  * `cmpb_submission/Manuscript.docx`: Title *"Auditing machine learning prediction of breast cancer bone relapse: information leakage, single-gene baselines and frozen external validation"*, 306-word structured abstract (`<= 350` limit), 4-contributions framing, Items 1–6 integrated with zero changes to existing verified numbers, `31` sequential Crossref-verified references (`[1]..[31]`), Figure legends 1–6, and embedded 350-dpi Figures 1–6.
+  * `cmpb_submission/Manuscript.docx`: Title *"Auditing machine learning prediction of breast cancer bone relapse: information leakage, single-gene baselines and frozen external validation"*, 324-word structured abstract (`<= 350` limit), 4-contributions framing, Items 1–6 integrated with zero changes to existing verified numbers, `31` sequential Crossref-verified references (`[1]..[31]`), Figure legends 1–6, and embedded 350-dpi Figures 1–6.
   * `cmpb_submission/Tables.docx`: Main Tables 1–3 (`results_table_main.csv`, `label_shuffle_null_summary.csv`, `table2_baselines_summary.csv`, `nadeau_bengio_all_comparisons.csv`, `external_validation_results.csv`).
   * `cmpb_submission/Supplementary_Tables.docx`: Unified 27-table supplementary document merging Tables S1–S10b (`15` tables) and Tables S11a–S16b (`12` tables) in 3-line APA/booktabs format.
   * `cmpb_submission/Cover_Letter.docx`, `Declarations_and_author_statements.docx`, `Ethics_Statement.docx`, `Highlights.docx` (`5` bullets, max `79` characters `<= 85` limit).
