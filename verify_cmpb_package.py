@@ -127,13 +127,25 @@ def main():
 
     df_ext = pd.read_csv(BASE_DIR / "external_validation_results.csv")
     rf_12p = df_ext[df_ext["eval_label"].str.contains("GSE12276.*Primary.*local-only", regex=True)].set_index("model_key").loc["RF", "auc_ci_str"]
+    rf_12s = df_ext[df_ext["eval_label"] == "GSE12276 (EMC192) Secondary [bone vs all non-bone]"].set_index("model_key").loc["RF", "auc_ci_str"]
     rf_26p = df_ext[df_ext["eval_label"].str.contains("GSE2603 \\(MSK79 deduplicated\\) Primary \\[GEO", regex=True)].set_index("model_key").loc["RF", "auc_ci_str"]
+    alt_rows = df_ext[df_ext["eval_label"] == "GSE2603 (MSK79 alt-keep deduplicated) Primary [GEO relapse-free]"]
+    alt_range = f"{alt_rows['auc'].min():.3f}–{alt_rows['auc'].max():.3f}"
     v.check(t_doc.tables[2].cell(3, 1).text.strip() == rf_12p, f"Tables.docx T3 RF GSE12276 Primary matches CSV ({rf_12p})")
+    v.check(t_doc.tables[2].cell(3, 2).text.strip() == rf_12s, f"Tables.docx T3 RF GSE12276 Secondary matches CSV ({rf_12s})")
     v.check(t_doc.tables[2].cell(3, 3).text.strip() == rf_26p, f"Tables.docx T3 RF GSE2603 Primary matches CSV ({rf_26p})")
+    t_all_text = "\n".join(para_text(p) for p in t_doc.paragraphs) + "\n" + "\n".join(
+        c.text for tbl in t_doc.tables for r in tbl.rows for c in r.cells
+    )
+    v.check(
+        all(bad not in t_all_text for bad in ("dtype: object", "Name: auc_ci_str", "nan–nan")),
+        "Tables.docx contains zero pandas Series dumps or nan–nan placeholders",
+    )
+    v.check(alt_range in t_all_text, f"Tables.docx T3 footnote reports exact alt-keep range ({alt_range})")
 
-    # 5. Unified Supplementary_Tables.docx verification (27 tables: S1-S16b)
+    # 5. Unified Supplementary_Tables.docx verification (31 tables: S1-S18)
     s_doc = docx.Document(CMPB_DIR / "Supplementary_Tables.docx")
-    v.check(len(s_doc.tables) == 27, f"Unified Supplementary_Tables.docx has 27 tables S1-S16b (got {len(s_doc.tables)})")
+    v.check(len(s_doc.tables) == 31, f"Unified Supplementary_Tables.docx has 31 tables S1-S18 (got {len(s_doc.tables)})")
     v.check(CMPB_TITLE in para_text(s_doc.paragraphs[0]), "Unified Supplementary_Tables.docx header matches CMPB title")
     check_apa_booktabs(v, s_doc, "Unified Supplementary")
 
@@ -222,6 +234,10 @@ def main():
         "0.481 (0.324–0.638)",
         "0.464 (0.302–0.626)",
         "0.713 (0.541–0.885)",
+        "0.633 (0.549–0.718)",
+        "0.708 (0.622–0.795; 40 vs. 169)",
+        "0.538, 95% CI 0.449–0.627",
+        "0.455 [0.366–0.544]",
         "0.9059 ± 0.0271",
         "0.7883 ± 0.0284",
         "0.7013 ± 0.0585",

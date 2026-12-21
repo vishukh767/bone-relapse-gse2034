@@ -1,0 +1,11 @@
+metric,value,detail
+nki295_matched_samples,295,Harrell Supplemental Table 3 NKI295 <-> breastCancerNKI v1.42.0
+nki295_bone_relapse,53,Bone relapse = 1
+nki295_other_relapse,31,Any relapse = 1 & Bone relapse = 0
+nki295_relapse_free,211,Any relapse = 0
+nki295_er_positive,225,ER clinical = 1
+nki295_ln_positive,104,LN status = 1
+nki295_total_probes,24481,Agilent 25k two-color oligo array
+nki295_mapped_unique_symbols,13119,Non-empty NCBI.gene.symbol collapsed by mean
+gpl96_mapped_unique_symbols,12651,Single-token Gene Symbol collapsed by mean
+shared_gene_symbols,9266,Exact intersection used for frozen GSE2034 -> NKI295 models

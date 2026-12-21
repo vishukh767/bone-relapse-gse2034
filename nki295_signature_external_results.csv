@@ -1,0 +1,10 @@
+signature_id,eval_label,n_genes_total,n_genes_mapped_nki295,n_total,n_bone,n_control,auc,delong_se,delong_ci_lo,delong_ci_hi,boot_ci_lo,boot_ci_hi,auc_ci_str,boot_ci_str,sens_05,spec_05,bacc_05,f1_05
+PMC4819548_15gene,NKI295 Primary [bone vs relapse-free],15,11,264,53,211,0.4498,0.0407,0.3701,0.5295,0.373,0.5284,0.450 (0.370–0.530),0.450 (0.373–0.528),,,,
+PMC4819548_15gene,NKI295 Secondary [bone vs all non-bone],15,11,295,53,242,0.4729,0.0392,0.3961,0.5498,0.3953,0.5474,0.473 (0.396–0.550),0.473 (0.395–0.547),,,,
+PMC4819548_15gene,NKI295 ER+ Primary [whole-cohort z-score],15,11,209,40,169,0.3979,0.0501,0.2998,0.4961,0.303,0.5031,0.398 (0.300–0.496),0.398 (0.303–0.503),,,,
+Smid2008_MSigDB_companion,NKI295 Primary [bone vs relapse-free],423,326,264,53,211,0.5245,0.0439,0.4385,0.6106,0.4427,0.6101,0.525 (0.438–0.611),0.525 (0.443–0.610),,,,
+Smid2008_MSigDB_companion,NKI295 Secondary [bone vs all non-bone],423,326,295,53,242,0.5524,0.0424,0.4692,0.6356,0.4711,0.6333,0.552 (0.469–0.636),0.552 (0.471–0.633),,,,
+Smid2008_MSigDB_companion,NKI295 ER+ Primary [whole-cohort z-score],423,326,209,40,169,0.5367,0.0505,0.4377,0.6356,0.4379,0.6386,0.537 (0.438–0.636),0.537 (0.438–0.639),,,,
+Kang2003_Fig3C_11gene,NKI295 Primary [bone vs relapse-free],11,11,264,53,211,0.4545,0.0454,0.3655,0.5435,0.3689,0.5401,0.455 (0.366–0.544),0.455 (0.369–0.540),,,,
+Kang2003_Fig3C_11gene,NKI295 Secondary [bone vs all non-bone],11,11,295,53,242,0.4444,0.0444,0.3574,0.5314,0.3622,0.5317,0.444 (0.357–0.531),0.444 (0.362–0.532),,,,
+Kang2003_Fig3C_11gene,NKI295 ER+ Primary [whole-cohort z-score],11,11,209,40,169,0.4361,0.0539,0.3304,0.5418,0.3288,0.5395,0.436 (0.330–0.542),0.436 (0.329–0.540),,,,

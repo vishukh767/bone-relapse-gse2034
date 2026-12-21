@@ -535,12 +535,13 @@ def build_cmpb_tables_docx(M):
     # Table 3
     ext_df = M["ext"]
     ext_12p = ext_df[ext_df["eval_label"].str.contains("GSE12276.*Primary.*local-only", regex=True)].set_index("model_key")
-    ext_12s = ext_df[ext_df["eval_label"].str.contains("GSE12276.*Secondary", regex=True)].set_index("model_key")
+    ext_12s = ext_df[ext_df["eval_label"] == "GSE12276 (EMC192) Secondary [bone vs all non-bone]"].set_index("model_key")
     ext_26p = ext_df[ext_df["eval_label"].str.contains("GSE2603 \\(MSK79 deduplicated\\) Primary \\[GEO", regex=True)].set_index("model_key")
     ext_26s = ext_df[ext_df["eval_label"].str.contains("GSE2603 \\(MSK79 deduplicated\\) Secondary", regex=True)].set_index("model_key")
     ext_26h = ext_df[ext_df["eval_label"].str.contains("GSE2603 \\(MSK79 deduplicated\\) Primary \\[Harrell", regex=True)].set_index("model_key")
-    ext_26alt = ext_df[ext_df["eval_label"].str.contains("GSE2603 \\(MSK79 alt-keep\\)", regex=True)].set_index("model_key")
+    ext_26alt = ext_df[ext_df["eval_label"] == "GSE2603 (MSK79 alt-keep deduplicated) Primary [GEO relapse-free]"].set_index("model_key")
     ext_26all = ext_df[ext_df["eval_label"].str.contains("GSE2603 \\(MSK82", regex=True)].set_index("model_key")
+    assert len(ext_12s) == 5 and len(ext_26alt) == 5, f"Unexpected slice sizes: ext_12s={len(ext_12s)}, ext_26alt={len(ext_26alt)}"
 
     add_labeled_p(
         doc,
@@ -555,7 +556,7 @@ def build_cmpb_tables_docx(M):
         "Frozen Model / Baseline",
         "GSE12276 Primary\n(102 bone vs. 19 local)",
         "GSE12276 Secondary\n(102 bone vs. 90 non-bone)",
-        "GSE2603 Primary\n(14 bone vs. 53 RF)",
+        "GSE2603 Primary\n(14 bone vs. 53 relapse-free)",
         "GSE2603 Secondary\n(14 bone vs. 65 non-bone)",
     ]
     t3_order = [
@@ -612,7 +613,7 @@ def build_cmpb_unified_supplementary():
 
     p0 = doc_base.paragraphs[0]
     p0.text = ""
-    r0 = p0.add_run(f"Supplementary Material (Tables S1–S16b): {CMPB_TITLE}")
+    r0 = p0.add_run(f"Supplementary Material (Tables S1–S18): {CMPB_TITLE}")
     set_run_tnr(r0, font_size=12, bold=True)
     p0.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p0.paragraph_format.line_spacing = 1.5
@@ -637,7 +638,7 @@ def build_cmpb_unified_supplementary():
             body_base.append(cloned)
 
     doc_base.core_properties.author = "Vishwas Khandelwal, Parneeta Chaudhary"
-    doc_base.core_properties.title = f"Supplementary Material (Tables S1-S16b): {CMPB_TITLE}"
+    doc_base.core_properties.title = f"Supplementary Material (Tables S1-S18): {CMPB_TITLE}"
 
     out_p = OUT_DIR / "Supplementary_Tables.docx"
     doc_base.save(out_p)
@@ -678,12 +679,13 @@ def build_cmpb_manuscript(M, E):
 
     ext_df = M["ext"]
     ext_12p = ext_df[ext_df["eval_label"].str.contains("GSE12276.*Primary.*local-only", regex=True)].set_index("model_key")
-    ext_12s = ext_df[ext_df["eval_label"].str.contains("GSE12276.*Secondary", regex=True)].set_index("model_key")
+    ext_12s = ext_df[ext_df["eval_label"] == "GSE12276 (EMC192) Secondary [bone vs all non-bone]"].set_index("model_key")
     ext_26p = ext_df[ext_df["eval_label"].str.contains("GSE2603 \\(MSK79 deduplicated\\) Primary \\[GEO", regex=True)].set_index("model_key")
     ext_26s = ext_df[ext_df["eval_label"].str.contains("GSE2603 \\(MSK79 deduplicated\\) Secondary", regex=True)].set_index("model_key")
     ext_26h = ext_df[ext_df["eval_label"].str.contains("GSE2603 \\(MSK79 deduplicated\\) Primary \\[Harrell", regex=True)].set_index("model_key")
-    ext_26alt = ext_df[ext_df["eval_label"].str.contains("GSE2603 \\(MSK79 alt-keep\\)", regex=True)].set_index("model_key")
+    ext_26alt = ext_df[ext_df["eval_label"] == "GSE2603 (MSK79 alt-keep deduplicated) Primary [GEO relapse-free]"].set_index("model_key")
     ext_26all = ext_df[ext_df["eval_label"].str.contains("GSE2603 \\(MSK82", regex=True)].set_index("model_key")
+    assert len(ext_12s) == 5 and len(ext_26alt) == 5, f"Unexpected slice sizes: ext_12s={len(ext_12s)}, ext_26alt={len(ext_26alt)}"
     ext_12er_fc = ext_df[
         ext_df["eval_label"].str.contains("GSE12276.*ER\\+ Primary", regex=True)
         & (ext_df["train_source"].isin(["GSE2034_N248", "None (fixed GSE2034 direction: -mean z)"]))
@@ -924,7 +926,7 @@ def build_cmpb_manuscript(M, E):
             "Discovery analyses therefore use GEO's GSE2034 endpoints, whereas external validation uses Harrell's organ-specific definitions cross-checked against GEO in GSE2603. "
             "Both analyses contrast bone relapse against distant relapse-free patients in primary runs and retain other-site relapses in secondary sensitivity runs. "
             "All 19 distant-relapse-free (Any relapse = 0) tumors in EMC192 carry local recurrence annotations in GEO. "
-            "We omitted NKI295 (295 tumors on an Agilent array) to keep exact Affymetrix probe correspondence across all 22,277 shared GPL96/GPL570 probes (zero missing values).",
+            "For NKI295 (295 tumors on an Agilent 25k two-color array; 53 bone relapses, 31 other-site, 211 relapse-free; 225 ER+, 191 LN−, 104 LN+), we retrieved expression profiles from Bioconductor breastCancerNKI v1.42.0 (295/295 matched to Harrell Supplemental Table 3) and evaluated cross-platform transfer across 9,266 unambiguous HGNC gene symbols shared with GPL96 (multi-probe collapse by unweighted mean; pre-specified prior to evaluation; Supplementary Tables S17a–c).",
         ),
         (
             "P",
@@ -1057,6 +1059,12 @@ def build_cmpb_manuscript(M, E):
             f"Mean predicted probabilities spanned {cal_p['pred_mean'].min():.3f}–{cal_p['pred_mean'].max():.3f} on primary contrasts (α = +{cal_p['cal_intercept_alpha'].min():.2f} to +{cal_p['cal_intercept_alpha'].max():.2f}; ECE {cal_p['ece'].min():.3f}–{cal_p['ece'].max():.3f}) and {cal_s['pred_mean'].min():.3f}–{cal_s['pred_mean'].max():.3f} on secondary contrasts (single-probe CD44 Brier {cal_s.loc['InFoldSingle', 'brier_score']:.3f}, ECE {cal_s.loc['InFoldSingle', 'ece']:.3f}). "
             f"Decision-curve net benefit on primary GSE12276 remained below Treat-All across p_t = 0.20–0.80. "
             f"On secondary GSE12276, only RBF-SVM at p_t = 0.50 (+{dca_s50.loc['SVM', 'net_benefit']:.3f} vs. Treat-All +{dca_s50.loc['SVM', 'treat_all_nb']:.3f}) and single-probe CD44 at p_t = 0.60 (+0.036 vs. 0.000) exceeded default strategies (Figure 4C–D; Supplementary Table S14b).",
+        ),
+        (
+            "P",
+            "In a third, cross-platform validation cohort from an independent institution (NKI295, Agilent 25k array; 295/295 matched to Harrell Supplemental Table 3 across 9,266 unambiguous shared HGNC symbols; Supplementary Tables S17a–c), frozen GSE2034 multivariate models retained moderate discrimination on primary contrasts (53 bone relapses vs. 211 relapse-free controls): RF 0.633 (0.549–0.718), RBF-SVM 0.625 (0.541–0.709), and Elastic-Net 0.604 (0.519–0.688), with ER+-retrained RF reaching 0.708 (0.622–0.795; 40 vs. 169). "
+            "By contrast, untrained CD44 and the single-gene CD44 baseline did not exceed chance on NKI295 (0.538, 95% CI 0.449–0.627), and all three pre-specified published signatures spanned chance on primary contrasts (PMC4819548 0.450 [0.370–0.530], 11/15 mapped; Smid 2008 companion 0.525 [0.438–0.611], 326/423 mapped; Kang 2003 Fig. 3C 0.455 [0.366–0.544], 11/11 mapped). "
+            "Finally, replacing cohort z-scores with within-sample fractional rank normalization on deduplicated GSE2603 (Supplementary Table S18) left every 95% confidence interval spanning 0.50 (RF 0.557 [0.397–0.716]; Elastic-Net 0.608 [0.454–0.762]; RBF-SVM 0.472 [0.325–0.619]; CD44 mean 0.387 [0.217–0.557]; Kang 2003 Fig. 3C 0.605 [0.422–0.789]), confirming that null replication in GSE2603 is not solely an artifact of cohort z-scoring.",
         ),
         ("H2", "3.6. Competing-risks time-to-bone-relapse analysis"),
         (
@@ -1300,9 +1308,9 @@ def build_cmpb_companions(ms_stats):
         ),
         (
             "Declaration of generative AI and AI-assisted technologies in the manuscript preparation process: ",
-            "The authors designed the study, wrote and ran all analysis code, generated all results, and interpreted the findings. "
-            "During the preparation of this work, the authors used Google Gemini and Anthropic Claude for code debugging, verifying references, feedback on manuscript drafts, and language editing. "
-            "No results, figures or data were generated by these tools. The authors evaluated all feedback, reviewed and edited the output as needed, and take full responsibility for the content of the published article.",
+            "During the preparation of this work, the authors used Google Gemini (Antigravity) to assist with writing and refactoring Python analysis scripts, packaging the microarray-leakage-audit tool, generating document and figure build scripts, verifying references, and drafting and editing manuscript text. "
+            "All statistical analyses, numerical results, and figures were produced deterministically by executing Python code on the cited public datasets; no data, metrics, or results were fabricated by AI tools. "
+            "The authors reviewed, verified, and edited all code, outputs, and text as needed and take full responsibility for the content of the published article.",
         ),
     ]
     for lbl, body in decls:
@@ -1364,7 +1372,7 @@ def build_cmpb_companions(ms_stats):
         f"• Main text (Introduction to Conclusion): approximately {approx_main:,} words",
         f"• References: {ms_stats['n_refs']}; main tables: 3; main figures: 6; graphical abstract: 1",
         "• Highlights: 5 (each ≤ 85 characters including spaces)",
-        "• Supplementary material: 1 unified file containing Supplementary Tables S1–S16b (27 tables, including the 27-item TRIPOD+AI checklist in Table S8)",
+        "• Supplementary material: 1 unified file containing Supplementary Tables S1–S18 (31 tables, including the 27-item TRIPOD+AI checklist in Table S8)",
     ]
     for d_line in details:
         add_p(c_doc, d_line, ls=1.5, sa=2, align=WD_ALIGN_PARAGRAPH.LEFT)
