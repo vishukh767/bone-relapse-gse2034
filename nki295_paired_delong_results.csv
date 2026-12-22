@@ -1,0 +1,9 @@
+contrast,n_bone,n_control,comparison,auc_rf,auc_comp,delta_auc,se_diff,ci_lo,ci_hi,z_stat,p_value,delta_ci_str
+NKI295 Primary [bone vs relapse-free],53,211,"RF vs. CD44 gene score (-z, 3 Agilent probes collapsed)",0.6331,0.5384,0.0947,0.0533,-0.0096,0.1991,1.779,0.075243,+0.095 (-0.010 to +0.199)
+NKI295 Primary [bone vs relapse-free],53,211,RF vs. single-gene baseline (CD44),0.6331,0.5383,0.0948,0.0533,-0.0096,0.1992,1.7799,0.075093,+0.095 (-0.010 to +0.199)
+NKI295 Secondary [bone vs all non-bone],53,242,"RF vs. CD44 gene score (-z, 3 Agilent probes collapsed)",0.6331,0.5399,0.0932,0.0529,-0.0105,0.1968,1.7616,0.078133,+0.093 (-0.010 to +0.197)
+NKI295 Secondary [bone vs all non-bone],53,242,RF vs. single-gene baseline (CD44),0.6331,0.5399,0.0932,0.0529,-0.0104,0.1969,1.7624,0.077995,+0.093 (-0.010 to +0.197)
+NKI295 ER+ Primary [Full-cohort frozen],40,169,"RF vs. CD44 gene score (-z, 3 Agilent probes collapsed)",0.6365,0.5504,0.0862,0.0622,-0.0358,0.2082,1.3843,0.166265,+0.086 (-0.036 to +0.208)
+NKI295 ER+ Primary [Full-cohort frozen],40,169,RF vs. single-gene baseline (CD44),0.6365,0.5504,0.0862,0.0622,-0.0358,0.2082,1.3843,0.166265,+0.086 (-0.036 to +0.208)
+NKI295 ER+ Primary [ER+-trained frozen],40,169,"RF vs. CD44 gene score (-z, 3 Agilent probes collapsed)",0.7081,0.5504,0.1578,0.0561,0.0478,0.2677,2.8117,0.004928,+0.158 (+0.048 to +0.268)
+NKI295 ER+ Primary [ER+-trained frozen],40,169,RF vs. single-gene baseline (CD44),0.7081,0.5504,0.1578,0.0561,0.0478,0.2677,2.8117,0.004928,+0.158 (+0.048 to +0.268)
